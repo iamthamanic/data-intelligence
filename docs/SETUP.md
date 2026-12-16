@@ -1,0 +1,81 @@
+# Setup (one page)
+
+Self-hosted Data Intelligence API (Phase 1). Full API contract: [PRD-PHASE1.md](PRD-PHASE1.md). Variables: [`.env.example`](../.env.example).
+
+## 1. Install
+
+- Docker + Docker Compose (recommended), **or**
+- Node.js **24+** (see `.nvmrc`) + PostgreSQL 17 (user may create schemas `di` and `graphile_worker`). Node 22 is insufficient for current `undici` / type-stripping.
+
+```bash
+git clone https://github.com/iamthamanic/data-intelligence.git
+cd data-intelligence
+```
+
+## 2. Env
+
+```bash
+./scripts/setup.sh          # creates .env with API_KEY + DB_PASSWORD if missing
+# or: cp .env.example .env && edit API_KEY / DB_PASSWORD (each ≥32 chars)
+```
+
+Production notes:
+
+| Variable | Default | When to change |
+|---|---|---|
+| `HOST` | `0.0.0.0` (Docker) | Bare Node: keep `127.0.0.1` unless a local proxy needs bind-all |
+| `API_PUBLISH_HOST` | `127.0.0.1` | Set `0.0.0.0` only if a reverse proxy on another host must reach the published port |
+| `API_PUBLISH_PORT` | `8080` | Host port → container `8080`; `setup.sh` may switch to `18080` if `:8080` is busy |
+| `API_KEY` | required | Rotate via new `.env` + recreate API container |
+
+Always terminate TLS at the proxy and keep the Bearer key in server-side CRM/ERP clients only.
+
+## 3. Compose
+
+```bash
+docker compose up -d --build
+# Use the port printed by setup.sh (8080 by default, or 18080 if 8080 was busy)
+curl -sS "http://127.0.0.1:${API_PUBLISH_PORT:-8080}/health"    # {"ok":true}
+open "http://127.0.0.1:${API_PUBLISH_PORT:-8080}/docs/"         # Swagger UI
+```
+
+## 4. TLS reverse proxy
+
+Point Caddy / nginx / Traefik / Cloudflare Tunnel at `127.0.0.1:<API_PUBLISH_PORT>` (default `8080`). Example Caddy:
+
+```
+di.example.com {
+  reverse_proxy 127.0.0.1:8080
+}
+```
+
+If the proxy is **not** on the same host, set `API_PUBLISH_HOST=0.0.0.0` in `.env`, recreate the stack, and firewall the published port to the proxy only.
+
+## 5. First enrichment
+
+```bash
+export API_KEY="$(grep '^API_KEY=' .env | cut -d= -f2-)"
+export BASE=http://127.0.0.1:8080   # or https://di.example.com
+
+curl -sS "$BASE/v1/enrichments" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H 'Idempotency-Key: erp-42-v1' \
+  -H 'Content-Type: application/json' \
+  -d '{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"deep","ai_enabled":false}'
+
+# Poll until state is completed|failed
+curl -sS "$BASE/v1/jobs/<job-uuid>" -H "Authorization: Bearer $API_KEY"
+```
+
+## 6. Webhooks (optional)
+
+Set `WEBHOOK_URL` (HTTPS) and `WEBHOOK_SECRET` (≥32 chars). On completion the API POSTs `{"id","state"}` with `X-DI-Timestamp` and `X-DI-Signature` (hex HMAC-SHA256 of `timestamp + "." + rawBody`). Verify, then `GET /v1/jobs/{id}`. Failed research jobs are not webhooked — poll instead.
+
+## Verify locally
+
+```bash
+npm ci && npm run check && npm run lint && npm test
+# Integration (spins its own Postgres if you use the helper below):
+docker run -d --name di-test-pg -e POSTGRES_PASSWORD=test -e POSTGRES_DB=di_test -p 5433:5432 postgres:17-alpine
+TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:5433/di_test npm test
+```

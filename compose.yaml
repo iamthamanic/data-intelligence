@@ -7,14 +7,19 @@ services:
     volumes:
       - data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL","pg_isready -U postgres -d intelligence"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d intelligence"]
       interval: 3s
       retries: 20
     restart: unless-stopped
   api:
     build: .
-    ports: ["127.0.0.1:8080:8080"]
+    ports:
+      # Default loopback for local TLS proxy. Set API_PUBLISH_HOST=0.0.0.0 only when
+      # a reverse proxy on another host must reach the published port (still require API key + TLS).
+      # API_PUBLISH_PORT defaults to 8080; change if the host port is already taken.
+      - "${API_PUBLISH_HOST:-127.0.0.1}:${API_PUBLISH_PORT:-8080}:8080"
     environment:
+      HOST: ${HOST:-0.0.0.0}
       DATABASE_URL: ${DATABASE_URL:-postgres://postgres:${DB_PASSWORD}@db:5432/intelligence}
       API_KEY: ${API_KEY:?Set API_KEY}
       SEARCH_URL: ${SEARCH_URL:-}
@@ -28,6 +33,18 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
     restart: unless-stopped
     init: true
 volumes:

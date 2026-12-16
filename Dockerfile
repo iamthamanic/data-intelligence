@@ -6,4 +6,4 @@ COPY src ./src
 COPY schema.sql ./
 USER node
 ENV HOST=0.0.0.0
-CMD ["node","src/main.ts"]
+CMD ["node","--experimental-strip-types","src/main.ts"]

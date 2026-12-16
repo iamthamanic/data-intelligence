@@ -1,39 +1,108 @@
 # Data Intelligence
 
-Selbst hostbare REST-API für deutsche B2B-Firmenprofile, Marketingsegmente und Vertriebsindikatoren. Version 0.1 ist ein Pilot für einen einzelnen vertrauenswürdigen Betreiber. PostgreSQL speichert alle Ergebnisse. Externe KI ist standardmäßig aus.
+Selbst hostbare REST-API für deutsche B2B-Firmenprofile, Marketingsegmente und Vertriebsindikatoren. Version 0.1 ist ein Pilot für einen einzelnen vertrauenswürdigen Betreiber (**Appliance**, kein Multi-Tenant-SaaS). PostgreSQL speichert alle Ergebnisse. Externe KI ist standardmäßig aus.
 
-## Start mit Docker Compose
+Phase-1-Ziel und Vertrag: [docs/PRD-PHASE1.md](docs/PRD-PHASE1.md). Kurzanleitung: [docs/SETUP.md](docs/SETUP.md). Spätere Ausbaustufen: [docs/ROADMAP.md](docs/ROADMAP.md). Alle Variablen: [.env.example](.env.example).
 
-Im Projektverzeichnis einmalig die lokalen Zugangsdaten erzeugen. Die Datei .env bleibt außerhalb von Git.
+## Start mit Docker Compose (empfohlen)
 
 ```bash
-umask 077
-if [ ! -e .env ]; then
-  printf 'API_KEY=%s\nDB_PASSWORD=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env
-fi
+./scripts/setup.sh
 docker compose up -d --build
-docker compose logs -f api
+# Port kommt aus .env (API_PUBLISH_PORT, Standard 8080; setup.sh weicht auf 18080 aus wenn 8080 belegt ist)
+curl -sS "http://127.0.0.1:${API_PUBLISH_PORT:-8080}/health"
 ```
 
-Die Bedienoberfläche liegt auf http://127.0.0.1:8080/ und Swagger auf http://127.0.0.1:8080/docs/. OpenAPI JSON liegt unter /docs/json. Der API-Key aus .env gehört ausschließlich in vertrauenswürdige Clients. Für entfernten Zugriff einen privaten Tunnel oder einen abgesicherten TLS-Proxy verwenden. Nur die API ist am Loopback des Hosts veröffentlicht.
+- UI / Swagger / OpenAPI: `http://127.0.0.1:<API_PUBLISH_PORT>/`, `/docs/`, `/docs/json`
+- Health: `GET /health` (ohne Auth)
 
-Alternativ Node.js 24 mit eigener PostgreSQL-Datenbank verwenden. DATABASE_URL und API_KEY (mindestens 32 Zeichen) als Umgebungsvariablen setzen, dann npm ci und npm start. Für das ERP eine separate Datenbank mit eigenem Benutzer auf demselben Cluster vorsehen. Der Benutzer muss die Schemata di und graphile_worker anlegen dürfen. Compose startet auch bei einer externen URL den eingebauten DB-Dienst. Die Engine schreibt keine ERP-Stammtabellen.
+Standard: Compose veröffentlicht nur am **Loopback** (`API_PUBLISH_HOST=127.0.0.1`, Port `API_PUBLISH_PORT`). Im Container lauscht die API auf `HOST=0.0.0.0` (Docker-Default). Der API-Key aus `.env` gehört ausschließlich in vertrauenswürdige Server-Clients (ERP/CRM-Backend), nie in Browser- oder Mobile-Apps.
 
-## ERP-Anbindung
+### Öffentliche URL (sicher)
 
-Der Server des ERP sendet eine bestätigte Firmenwebsite und eine stabile Unternehmens-ID. Für mehrere Kontakte derselben Firma dieselbe ID verwenden und den Auftrag einmal pro Firma auslösen. Keine automatische Identitätsprüfung. Im folgenden Beispiel die eigene freigegebene Ziel-URL und den Firmennamen einsetzen. Die reservierte Domain .example liefert absichtlich keine Live-Daten.
+1. Reverse Proxy mit TLS (Caddy, nginx, Traefik) oder privater Tunnel (z. B. Tailscale / Cloudflare Tunnel) auf `127.0.0.1:8080` legen — siehe [docs/SETUP.md](docs/SETUP.md).
+2. API-Port **nicht** roh ins Internet binden. Nur wenn der Proxy auf einem **anderen** Host liegt: `API_PUBLISH_HOST=0.0.0.0` in `.env`, Firewall auf den Proxy beschränken, TLS + API-Key behalten.
+3. Rate-Limit und Auth bleiben serverseitig (gemeinsamer Bearer-Key).
+
+### Bare Node + PostgreSQL
+
+Node.js 24 und eine eigene PostgreSQL-Datenbank. `DATABASE_URL` und `API_KEY` (mindestens 32 Zeichen) setzen, dann:
+
+```bash
+npm ci
+npm start
+```
+
+Der DB-Benutzer muss die Schemata `di` und `graphile_worker` anlegen dürfen. Für das ERP eine separate Datenbank mit eigenem Benutzer auf demselben Cluster vorsehen. Compose startet auch bei einer externen `DATABASE_URL` den eingebauten DB-Dienst (Volume bleibt). Die Engine schreibt keine ERP-Stammtabellen.
+
+## CRM / ERP-Anbindung (Copy-Paste)
+
+Der ERP-/CRM-Server sendet eine **bestätigte** HTTPS-Firmenwebsite und eine stabile `external_id`. Für mehrere Kontakte derselben Firma dieselbe ID verwenden und den Auftrag einmal pro Firma auslösen. Keine automatische Identitätsprüfung. Im Beispiel eigene Ziel-URL und Firmennamen einsetzen. Die Domain `.example` liefert absichtlich keine Live-Daten.
+
+### 1. Enrichment starten
 
 ```bash
 export API_KEY="$(grep '^API_KEY=' .env | cut -d= -f2-)"
-curl -sS http://127.0.0.1:8080/v1/enrichments \
- -H "Authorization: Bearer $API_KEY" \
- -H 'Idempotency-Key: erp-42-v1' -H 'Content-Type: application/json' \
- -d '{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"deep","ai_enabled":false}'
+export BASE=http://127.0.0.1:8080   # oder https://di.ihr-domain.tld hinter dem Proxy
+
+curl -sS "$BASE/v1/enrichments" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H 'Idempotency-Key: erp-42-v1' \
+  -H 'Content-Type: application/json' \
+  -d '{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"deep","ai_enabled":false}'
 ```
 
-202 liefert {"id":"…"} zurück. Mit derselben Autorisierung GET /v1/jobs/{id} bis completed oder failed abrufen. Bei completed enthält result die Felder facts, segments, signals, opportunities, sources, failed, changed, analysis und checked_at. Einträge in failed kennzeichnen Teilergebnisse. GET /v1/companies/42 liefert den letzten erfolgreichen Auftrag. Fehlende Fakten bleiben ausgespart. Widersprüche stehen als mehrere Werte mit URL im selben Feld. Kein automatisches Überschreiben bestätigter Stammdaten.
+Antwort **202**: `{"id":"<job-uuid>"}`.
 
-Ein unveränderter Idempotency-Key verhindert doppelte Einzelaufträge. Bei geänderten Daten mit demselben Schlüssel folgt 409. Für eine neue Recherche neuen Schlüssel verwenden. POST /v1/batch-enrichments akzeptiert ein Array von 1–100 Firmen, verarbeitet es nacheinander und ist nicht atomar. Bei Wiederholung dieselbe Reihenfolge und denselben Batch-Schlüssel verwenden.
+### 2. Job pollen
+
+```bash
+JOB_ID=<job-uuid>
+curl -sS "$BASE/v1/jobs/$JOB_ID" -H "Authorization: Bearer $API_KEY"
+```
+
+`state` ist `queued` → `running` / `retrying` → `completed` oder `failed`. Bei `completed` enthält `result` die Felder `facts`, `segments`, `signals`, `opportunities`, `sources`, `failed`, `changed`, `analysis` und `checked_at`. Einträge in `failed` kennzeichnen Teilergebnisse.
+
+### 3. Letztes Firmenprofil
+
+```bash
+curl -sS "$BASE/v1/companies/42" -H "Authorization: Bearer $API_KEY"
+```
+
+Fehlende Fakten bleiben ausgespart. Widersprüche stehen als mehrere Werte mit URL im selben Feld. Kein automatisches Überschreiben bestätigter Stammdaten im ERP.
+
+### 4. Batch (1–100, nacheinander, nicht atomar)
+
+```bash
+curl -sS "$BASE/v1/batch-enrichments" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H 'Idempotency-Key: erp-batch-1' \
+  -H 'Content-Type: application/json' \
+  -d '[{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"full"},{"external_id":"43","company_name":"Andere AG","website":"https://andere.example","profile":"basic"}]'
+```
+
+Antwort **202**: `{"ids":["…","…"]}`. Bei Wiederholung dieselbe Reihenfolge und denselben Batch-Schlüssel verwenden.
+
+### 5. Monitor (täglicher Abruf 05:00 UTC)
+
+```bash
+curl -sS "$BASE/v1/monitors" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"full"}'
+
+curl -sS -X DELETE "$BASE/v1/monitors/42" -H "Authorization: Bearer $API_KEY"
+```
+
+Erneutes `POST` ersetzt die Konfiguration für dieselbe `external_id`.
+
+### 6. Webhooks (optional)
+
+In `.env`: `WEBHOOK_URL` (HTTPS) und `WEBHOOK_SECRET` (≥32 Zeichen). Bei Abschluss: `POST` mit `{"id","state"}`; Header `X-DI-Timestamp` (ms) und `X-DI-Signature` = hex HMAC-SHA256 über `timestamp + "." + rawBody`. Zeitfenster und Signatur prüfen, doppelte Job-IDs ignorieren, Ergebnis per `GET /v1/jobs/{id}` laden. Bis zu fünf Zustellversuche. Fehlgeschlagene Recherchen per Polling abfragen.
+
+### Idempotenz
+
+Unveränderter `Idempotency-Key` verhindert doppelte Einzelaufträge. Bei geänderten Daten mit demselben Schlüssel folgt **409**. Für eine neue Recherche neuen Schlüssel verwenden.
 
 | Profil | Maximale Seitenzahl inkl. Startseite | Erhebung |
 |---|---:|---|
@@ -45,21 +114,19 @@ Der integrierte Parser liest statisches UTF-8-HTML über HTTPS bis 2 MB pro Seit
 
 ## Weitere Endpunkte
 
+Monitors und Webhooks: siehe Abschnitte oben. Kurzüberblick:
+
 | Route unter /v1 | Funktion |
 |---|---|
-| POST /monitors | Gleicher Body wie Einzelauftrag. Täglicher Abruf um 05:00 UTC ab dem nächsten Lauf. Erneutes Senden ersetzt die Konfiguration dieser ID. |
-| DELETE /monitors/{id} | Stoppt zukünftige Läufe für die externe ID. |
-| GET /signals, /segments, /opportunities, /competitors | Letzte erfolgreiche Profile, je 100 ab offset. Für Wettbewerber competitor=true setzen. changed vergleicht den Seiteninhalt mit der letzten identischen Anfrage. Es gibt keine quellenübergreifende Ereignishistorie. |
-| POST /events | Umsatz in Cent, z. B. {"event_id":"o-1","external_id":"42","day":"2026-12-01","service":"HVZ","cents":12500}. Wiederholte ID wird ignoriert. |
-| GET /revenue | Letzte 30 Tage gegen vorherige 30 Tage. review_decline bei über 50 Prozent Rückgang. Maximal 500 Firmen. |
-| POST /tenders/import | OCDS-Paket mit releases. Dubletten anhand ocid und id. Ungültige Einzelmeldungen werden übersprungen. |
+| GET /signals, /segments, /opportunities, /competitors | Letzte erfolgreiche Profile, je 100 ab offset. Für Wettbewerber `competitor=true` setzen. `changed` vergleicht den Seiteninhalt mit der letzten identischen Anfrage. Es gibt keine quellenübergreifende Ereignishistorie. |
+| POST /events | Umsatz in Cent, z. B. `{"event_id":"o-1","external_id":"42","day":"2026-12-01","service":"HVZ","cents":12500}`. Wiederholte ID wird ignoriert. |
+| GET /revenue | Letzte 30 Tage gegen vorherige 30 Tage. `review_decline` bei über 50 Prozent Rückgang. Maximal 500 Firmen. |
+| POST /tenders/import | OCDS-Paket mit `releases`. Dubletten anhand `ocid` und `id`. Ungültige Einzelmeldungen werden übersprungen. |
 | GET /tenders?q=Tiefbau | Bis zu 100 lokale Vergaben. |
-| POST /tenders/de | Experimenteller deutscher Tagesimport mit {"day":"2026-12-01"}. DE_ACCEPT für den OCDS-Medientyp anpassbar. Live-Format noch zu prüfen. |
-| POST /tenders/ted | Experimentelle direkte TED-Suche mit {"query":"CY=DE"}. Kein lokaler Import. |
-| POST /discoveries | {"query":"Tiefbau Berlin"}. Erfordert eigene SearXNG-Instanz mit aktiviertem JSON und SEARCH_URL. Gibt unbestätigte Kandidaten zurück. |
+| POST /tenders/de | Experimenteller deutscher Tagesimport mit `{"day":"2026-12-01"}`. `DE_ACCEPT` für den OCDS-Medientyp anpassbar. Live-Format noch zu prüfen. |
+| POST /tenders/ted | Experimentelle direkte TED-Suche mit `{"query":"CY=DE"}`. Kein lokaler Import. |
+| POST /discoveries | `{"query":"Tiefbau Berlin"}`. Erfordert eigene SearXNG-Instanz mit aktiviertem JSON und `SEARCH_URL`. Gibt unbestätigte Kandidaten zurück. |
 | GET /usage | Reservierte Aufrufe und gemeldete Tokens für den laufenden DB-Kalendermonat. |
-
-Optional WEBHOOK_URL (HTTPS) und WEBHOOK_SECRET (mindestens 32 Zeichen) konfigurieren. Bei Abschluss folgt POST mit id und state. X-DI-Signature ist HMAC-SHA256 als Hex über X-DI-Timestamp (Millisekunden), einen Punkt und den unveränderten Request-Body. Zeitfenster und Signatur prüfen, doppelte Job-IDs ignorieren und Ergebnis per GET laden. Bis zu fünf Zustellversuche. Fehlgeschlagene Recherchen per Polling abfragen.
 
 ## KI und Kosten
 
@@ -71,15 +138,15 @@ Der optionale Modelltest kostet vier Anfragen je Modell außerhalb des Worker-Li
 
 ```bash
 npm ci
-npm run check
+npm run check   # oder: npm run lint (gleiche Typecheck-Prüfung)
 npm test
 TEST_DATABASE_URL=postgres://user:password@localhost:5432/di_test npm test
 ```
 
-Nur eine isolierte leere Testdatenbank verwenden. Der Integrationstest legt Tabellen an, startet einen Worker und lässt Testdaten zurück. Ohne TEST_DATABASE_URL wird er übersprungen. Lokaler Nachweis mit Node 24, PostgreSQL 19 und statischen Testseiten. Der Test verwendet keine kostenpflichtigen Dienste.
+Nur eine isolierte leere Testdatenbank verwenden. Der Integrationstest legt Tabellen an, startet einen Worker und lässt Testdaten zurück. Ohne `TEST_DATABASE_URL` wird er übersprungen. Lokaler Nachweis mit Node 24, PostgreSQL 19 und statischen Testseiten. Der Test verwendet keine kostenpflichtigen Dienste.
 
 Vor dem Pilotbetrieb Compose mit PostgreSQL 17, externe Quellen, Berechtigungen, Egress-Firewall und Webhooks prüfen. Die lokale API hat einen gemeinsamen Schlüssel und keine Mandantentrennung. Aufträge und Ergebnisse bleiben gespeichert. Löschfristen, Backups, Überwachung und Schlüsselrotation vor der Verarbeitung echter Kundendaten einrichten. Kein Lasttest für große Bestände. Das UI ist eine einfache Betriebsansicht.
 
-Weitere Ausbaustufen sind JS-Rendering mit Crawl4AI, ChangeDetection.io für detaillierte Änderungen, GLEIF und Overture für Firmenabgleich sowie eine Auswertung realer deutscher Signale. Diese Dienste sind nicht mitgeliefert. Die aktuelle Version nutzt eigene HTTP-Abrufe, Inhaltsvergleich und Graphile Worker. Ein Verzeichnis aller bestehenden Repositories oder ein Datenanbieter-Abo ist zum Start nicht erforderlich.
+Phase-2-Ausbaustufen (Crawl4AI, ChangeDetection.io, GLEIF, Overture, DE/TED-Härtung): [docs/ROADMAP.md](docs/ROADMAP.md). Diese Dienste sind nicht mitgeliefert. Die aktuelle Version nutzt eigene HTTP-Abrufe, Inhaltsvergleich und Graphile Worker.
 
 Apache-2.0 für den Projektcode. Abhängigkeiten und fremde Daten unterliegen ihren eigenen Lizenzen.

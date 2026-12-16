@@ -4,10 +4,14 @@
   "private": true,
   "type": "module",
   "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
-    "start": "node src/main.ts",
-    "test": "node --test test/*.ts",
-    "check": "tsc --noEmit"
+    "start": "node --experimental-strip-types src/main.ts",
+    "test": "node --experimental-strip-types --test test/*.ts",
+    "check": "tsc --noEmit",
+    "lint": "tsc --noEmit"
   },
   "dependencies": {
     "@fastify/rate-limit": "^11.3.0",
