@@ -116,11 +116,17 @@ test("ERP integration", { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
     "signals",
     "tenders?q=Tiefbau",
     "usage",
+    "status",
+    "monitors",
     "opportunities",
     "segments",
     "competitors",
   ])
     assert.equal((await get(path)).statusCode, 200);
+  const statusBody = (await get("status")).json();
+  assert.equal(statusBody.ok, true);
+  assert.equal(typeof statusBody.integrations?.ai?.configured, "boolean");
+  assert.equal(JSON.stringify(statusBody).includes(process.env.API_KEY), false);
 });
 
 test("model output must contain a real quote", async (t) => {

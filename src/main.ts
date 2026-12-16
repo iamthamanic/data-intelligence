@@ -21,6 +21,7 @@ import {
   detectChange,
 } from "./changedetection.ts";
 import { suggestLei, suggestPlaces } from "./match.ts";
+import { buildStatus } from "./status.ts";
 
 function hash(s: string) {
   return createHash("sha256").update(s).digest();
@@ -218,14 +219,27 @@ export async function build(read = readPage) {
     )
       return reply.code(401).send({ error: "unauthorized" });
   });
-  app.setErrorHandler((err: any, req, reply) => {
+  app.setErrorHandler((err: unknown, _req, reply) => {
     if (err instanceof SourceError) {
       return reply.code(err.statusCode).send({
         error: err.code,
         message: err.message,
       });
     }
-    const code = err instanceof z.ZodError ? 422 : err.statusCode || 500;
+    const statusCode =
+      err && typeof err === "object" && "statusCode" in err
+        ? Number((err as { statusCode?: number }).statusCode)
+        : undefined;
+    const code = err instanceof z.ZodError ? 422 : statusCode || 500;
+    const message =
+      err instanceof Error
+        ? err.message
+        : typeof err === "object" &&
+            err &&
+            "message" in err &&
+            typeof (err as { message: unknown }).message === "string"
+          ? (err as { message: string }).message
+          : undefined;
     reply.code(code).send({
       error:
         code === 409
@@ -235,7 +249,7 @@ export async function build(read = readPage) {
             : code >= 500
               ? "processing_failed"
               : "invalid_request",
-      message: typeof err?.message === "string" ? err.message : undefined,
+      message,
       details: err instanceof z.ZodError ? err.issues : undefined,
     });
   });
@@ -243,6 +257,11 @@ export async function build(read = readPage) {
     await db("select 1");
     return { ok: true };
   });
+  /** Operator capabilities — booleans / hostnames only, no secrets. */
+  app.get("/v1/status", async () => buildStatus());
+  app.get("/v1/monitors", async () =>
+    db("select id, request from di.monitors order by id"),
+  );
   function post<T extends z.ZodType>(
     path: string,
     schema: T,

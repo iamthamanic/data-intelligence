@@ -16,6 +16,44 @@ import {
 } from "../src/match.ts";
 import { german, ted, ocds, SourceError } from "../src/sources.ts";
 import { research, company } from "../src/research.ts";
+import { buildStatus, safeHostname } from "../src/status.ts";
+
+test("safeHostname strips paths and credentials", () => {
+  assert.equal(safeHostname("https://user:pass@ai.example/v1/chat"), "ai.example");
+  assert.equal(safeHostname("http://crawl4ai:11235"), "crawl4ai");
+  assert.equal(safeHostname(""), null);
+  assert.equal(safeHostname("not a url :::"), null);
+});
+
+test("buildStatus returns flags without secrets", () => {
+  const s = buildStatus({
+    AI_URL: "https://llm.example/v1/chat/completions",
+    AI_KEY: "secret-key-value-never-leak",
+    AI_MODEL: "fixture",
+    AI_MONTHLY_CALLS: "10",
+    CRAWL4AI_URL: "http://crawl4ai:11235",
+    CRAWL4AI_MODE: "always",
+    CHANGEDETECTION_URL: "http://cd.example:5000",
+    SEARCH_URL: "https://searx.example",
+    WEBHOOK_URL: "https://hooks.example/path",
+    WEBHOOK_SECRET: "x".repeat(32),
+    OVERTURE_URL: "",
+    NOMINATIM_DISABLE: "",
+  });
+  assert.equal(s.ok, true);
+  assert.equal(s.ai_monthly_calls_cap, 10);
+  assert.equal(s.integrations.ai.configured, true);
+  assert.equal(s.integrations.ai.hostname, "llm.example");
+  assert.equal(s.integrations.crawl4ai.mode, "always");
+  assert.equal(s.integrations.webhooks.configured, true);
+  assert.equal(s.integrations.webhooks.hostname, "hooks.example");
+  assert.equal(s.integrations.gleif.configured, true);
+  assert.equal(s.integrations.searxng.configured, true);
+  const blob = JSON.stringify(s);
+  assert.equal(blob.includes("secret-key-value-never-leak"), false);
+  assert.equal(blob.includes("/v1/chat"), false);
+  assert.equal(blob.includes("x".repeat(32)), false);
+});
 
 test("staticInsufficient detects SPA shells", () => {
   const real =

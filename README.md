@@ -13,10 +13,12 @@ docker compose up -d --build
 curl -sS "http://127.0.0.1:${API_PUBLISH_PORT:-8080}/health"
 ```
 
-- UI / Swagger / OpenAPI: `http://127.0.0.1:<API_PUBLISH_PORT>/`, `/docs/`, `/docs/json`
+- **Ops-Console (Admin-UI):** `http://127.0.0.1:<API_PUBLISH_PORT>/` — Anreicherung, Batch, Monitore, Listen, Umsatz, Vergaben, Entdeckungen, Match, Dashboard und Einstellungen. API-Key einmal eingeben (nur `sessionStorage`); dauerhafte Secrets bleiben in Server-`.env`.
+- Swagger / OpenAPI: `/docs/`, `/docs/json`
 - Health: `GET /health` (ohne Auth)
+- Operator-Status (ohne Secrets): `GET /v1/status` (Bearer)
 
-Standard: Compose veröffentlicht nur am **Loopback** (`API_PUBLISH_HOST=127.0.0.1`, Port `API_PUBLISH_PORT`). Im Container lauscht die API auf `HOST=0.0.0.0` (Docker-Default). Der API-Key aus `.env` gehört ausschließlich in vertrauenswürdige Server-Clients (ERP/CRM-Backend), nie in Browser- oder Mobile-Apps.
+Standard: Compose veröffentlicht nur am **Loopback** (`API_PUBLISH_HOST=127.0.0.1`, Port `API_PUBLISH_PORT`). Im Container lauscht die API auf `HOST=0.0.0.0` (Docker-Default). Der API-Key aus `.env` gehört in vertrauenswürdige Server-Clients und die lokale Ops-Console hinter demselben Trust-Boundary — nie in öffentliche Browser-/Mobile-Apps.
 
 ### Öffentliche URL (sicher)
 
@@ -129,6 +131,8 @@ Monitors und Webhooks: siehe Abschnitte oben. Kurzüberblick:
 | POST /match/places | Orts-/Firmenkandidaten: Overture (`OVERTURE_URL`) oder Nominatim-Fallback. |
 | POST /discoveries | `{"query":"Tiefbau Berlin"}`. Erfordert eigene SearXNG-Instanz mit aktiviertem JSON und `SEARCH_URL`. Gibt unbestätigte Kandidaten zurück. |
 | GET /usage | Reservierte Aufrufe und gemeldete Tokens für den laufenden DB-Kalendermonat. |
+| GET /status | Operator-Flags: welche Integrationen konfiguriert sind (Booleans + Hostnames, keine Secrets). |
+| GET /monitors | Liste der gespeicherten Monitore (`id`, `request`). |
 
 ## KI und Kosten
 
@@ -147,7 +151,7 @@ TEST_DATABASE_URL=postgres://user:password@localhost:5432/di_test npm test
 
 Nur eine isolierte leere Testdatenbank verwenden. Der Integrationstest legt Tabellen an, startet einen Worker und lässt Testdaten zurück. Ohne `TEST_DATABASE_URL` wird er übersprungen. Lokaler Nachweis mit Node 24, PostgreSQL 19 und statischen Testseiten. Der Test verwendet keine kostenpflichtigen Dienste.
 
-Vor dem Pilotbetrieb Compose mit PostgreSQL 17, externe Quellen, Berechtigungen, Egress-Firewall und Webhooks prüfen. Die lokale API hat einen gemeinsamen Schlüssel und keine Mandantentrennung. Aufträge und Ergebnisse bleiben gespeichert. Löschfristen, Backups, Überwachung und Schlüsselrotation vor der Verarbeitung echter Kundendaten einrichten. Kein Lasttest für große Bestände. Das UI ist eine einfache Betriebsansicht.
+Vor dem Pilotbetrieb Compose mit PostgreSQL 17, externe Quellen, Berechtigungen, Egress-Firewall und Webhooks prüfen. Die lokale API hat einen gemeinsamen Schlüssel und keine Mandantentrennung. Aufträge und Ergebnisse bleiben gespeichert. Löschfristen, Backups, Überwachung und Schlüsselrotation vor der Verarbeitung echter Kundendaten einrichten. Kein Lasttest für große Bestände. Die Ops-Console unter `/` ist die Betriebsoberfläche für den Appliance-Betreiber (siehe [docs/UI_STYLEGUIDE.md](docs/UI_STYLEGUIDE.md)).
 
 ### Optionale Phase-2-Dienste
 
