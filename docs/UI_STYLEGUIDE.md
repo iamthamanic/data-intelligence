@@ -14,19 +14,20 @@ Dense, scannable operator console for enrichment, monitors, tenders, match, and 
 2. Sidebar / wrap nav: Dashboard · Anreicherung · Batch · Monitore · Listen · Umsatz · Vergaben · Entdeckungen · Match · Einstellungen
 3. Settings: server flags via `GET /v1/status` + local console prefs (`localStorage`)
 
-## Tokens
+## Tokens (Blanc Instrument)
 
 | Token | Role |
 |-------|------|
-| `--bg` / `--bg-deep` | Cool green-gray page wash |
+| `--bg` / `--bg-deep` | Cool paper + technical grid wash |
 | `--surface` / `--surface-2` | Panels and forms |
-| `--ink` / `--muted` | Text hierarchy |
-| `--accent` (`#0a5c4a`) | Primary actions / current nav |
+| `--ink` / `--muted` / `--faint` | Text hierarchy |
+| `--accent` (`#1a4fd6`) | Cobalt primary actions / current nav |
+| `--rail` | Dark sidebar |
 | `--warn` / `--danger` / `--ok` | Status chips |
-| `--font` / `--mono` | UI vs data/JSON |
-| `--radius` 8px / `--radius-sm` 4px | Consistent corners |
+| `--display` / `--font` / `--mono` | Syne + IBM Plex Sans + IBM Plex Mono |
+| `--radius` 6px / `--radius-sm` 3px | Precise corners |
 
-Avoid purple/indigo glass, neon glow, and warm-cream+terracotta defaults.
+Every panel/control carries short German explanations (lede, callouts, field hints, empty states). Avoid purple glass, forest mud, neon glow, and cream+terracotta defaults.
 
 ## States
 

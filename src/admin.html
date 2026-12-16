@@ -4,33 +4,52 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Data Intelligence — Ops</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;650&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
-      /* Ops console tokens — forest/slate instrument panel, not purple glass */
+      /*
+        Data Intelligence Ops — Blanc Instrument
+        Precision operator console: cobalt signal on cool paper,
+        Syne brand + IBM Plex body/mono. No purple glass, no forest mud.
+      */
       :root {
-        --bg: #e4e8e3;
-        --bg-deep: #d5dbd4;
-        --surface: #f4f6f2;
+        --bg: #e6e9ef;
+        --bg-deep: #d8dde6;
+        --surface: #f4f5f8;
         --surface-2: #ffffff;
-        --ink: #15201c;
-        --muted: #5c6b63;
-        --accent: #0a5c4a;
-        --accent-hover: #084a3c;
-        --accent-soft: #d4ebe3;
-        --warn: #9a5b12;
-        --warn-soft: #f5e6d0;
-        --danger: #9b1c1c;
-        --danger-soft: #f8e0e0;
-        --ok: #1a6b45;
-        --ok-soft: #d8efe4;
-        --border: #b8c4bc;
-        --focus: #0a5c4a;
-        --radius: 8px;
-        --radius-sm: 4px;
-        --shadow: 0 1px 2px rgba(21, 32, 28, 0.06);
-        --font: "Segoe UI", "Helvetica Neue", ui-sans-serif, system-ui, sans-serif;
-        --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
-        --nav-w: 13.5rem;
-        --space: 0.5rem;
+        --ink: #101218;
+        --muted: #5a6270;
+        --faint: #8b93a1;
+        --accent: #1a4fd6;
+        --accent-hover: #143db0;
+        --accent-soft: #e8eefc;
+        --accent-ink: #0d2f8a;
+        --warn: #b45309;
+        --warn-soft: #fff4e5;
+        --danger: #b91c1c;
+        --danger-soft: #fde8e8;
+        --ok: #0f766e;
+        --ok-soft: #e0f5f2;
+        --border: #c5cbd6;
+        --border-strong: #9aa3b2;
+        --rail: #0f1219;
+        --rail-ink: #e8ebf0;
+        --rail-muted: #9aa3b5;
+        --rail-line: rgba(255, 255, 255, 0.08);
+        --focus: #1a4fd6;
+        --radius: 6px;
+        --radius-sm: 3px;
+        --shadow: 0 1px 0 rgba(16, 18, 24, 0.04), 0 8px 24px rgba(16, 18, 24, 0.06);
+        --font: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+        --display: "Syne", "IBM Plex Sans", sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+        --nav-w: 15.5rem;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --dur: 180ms;
       }
 
       *,
@@ -46,11 +65,19 @@
       body {
         margin: 0;
         min-height: 100%;
-        font: 15px/1.45 var(--font);
+        font: 15px/1.5 var(--font);
         color: var(--ink);
-        background:
-          radial-gradient(ellipse 80% 50% at 0% 0%, #c8ddd4 0%, transparent 55%),
-          linear-gradient(160deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-color: var(--bg);
+        background-image:
+          linear-gradient(rgba(16, 18, 24, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(16, 18, 24, 0.035) 1px, transparent 1px),
+          radial-gradient(ellipse 70% 45% at 100% -10%, #c9d6f5 0%, transparent 55%),
+          linear-gradient(165deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-size:
+          28px 28px,
+          28px 28px,
+          auto,
+          auto;
       }
 
       :focus-visible {
@@ -68,6 +95,18 @@
 
       a {
         color: var(--accent);
+      }
+
+      a:hover {
+        color: var(--accent-hover);
+      }
+
+      code {
+        font-family: var(--mono);
+        font-size: 0.86em;
+        background: var(--accent-soft);
+        padding: 0.08em 0.28em;
+        border-radius: var(--radius-sm);
       }
 
       .sr-only {
@@ -96,56 +135,105 @@
       }
 
       .gate-card {
-        width: min(420px, 100%);
+        width: min(440px, 100%);
         background: var(--surface-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 1.75rem 1.5rem;
+        padding: 2rem 1.65rem 1.65rem;
         box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .gate-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--accent), #5b8cff);
       }
 
       .gate-card .eyebrow {
-        font: 600 0.7rem/1 var(--mono);
-        letter-spacing: 0.14em;
+        font: 600 0.68rem/1 var(--mono);
+        letter-spacing: 0.16em;
         text-transform: uppercase;
         color: var(--accent);
-        margin: 0 0 0.5rem;
+        margin: 0 0 0.65rem;
       }
 
       .gate-card h1 {
-        margin: 0 0 0.35rem;
-        font-size: 1.65rem;
-        letter-spacing: -0.03em;
-        font-weight: 650;
+        margin: 0 0 0.4rem;
+        font-family: var(--display);
+        font-size: clamp(1.75rem, 4vw, 2.05rem);
+        letter-spacing: -0.04em;
+        font-weight: 800;
+        line-height: 1.05;
       }
 
-      .gate-card p {
-        margin: 0 0 1.25rem;
+      .gate-card > p {
+        margin: 0 0 1.35rem;
         color: var(--muted);
-        font-size: 0.92rem;
+        font-size: 0.94rem;
+      }
+
+      .gate-meta {
+        margin: 1.15rem 0 0;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .gate-meta ul {
+        margin: 0.45rem 0 0;
+        padding-left: 1.1rem;
       }
 
       .field {
         display: flex;
         flex-direction: column;
-        gap: 0.3rem;
-        margin-bottom: 0.85rem;
+        gap: 0.28rem;
+        margin-bottom: 0.9rem;
       }
 
       .field label {
         font-size: 0.8rem;
         font-weight: 600;
+        color: var(--ink);
+      }
+
+      .hint {
+        margin: 0;
+        font-size: 0.75rem;
         color: var(--muted);
+        line-height: 1.4;
       }
 
       .field input,
       .field select,
       .field textarea {
         width: 100%;
-        padding: 0.55rem 0.7rem;
+        padding: 0.58rem 0.72rem;
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         background: var(--surface);
+        transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+      }
+
+      .field textarea {
+        resize: vertical;
+        min-height: 8rem;
+        font-family: var(--mono);
+        font-size: 0.82rem;
+        line-height: 1.45;
+      }
+
+      .field input:hover,
+      .field select:hover,
+      .field textarea:hover {
+        border-color: var(--border-strong);
       }
 
       .field input:focus,
@@ -153,6 +241,8 @@
       .field textarea:focus {
         border-color: var(--accent);
         background: var(--surface-2);
+        outline: none;
+        box-shadow: 0 0 0 3px var(--accent-soft);
       }
 
       .btn {
@@ -160,15 +250,18 @@
         align-items: center;
         justify-content: center;
         gap: 0.4rem;
-        min-height: 2.5rem;
-        padding: 0.45rem 1rem;
+        min-height: 2.55rem;
+        padding: 0.45rem 1.05rem;
         border: 1px solid transparent;
         border-radius: var(--radius-sm);
         background: var(--accent);
         color: #fff;
         font-weight: 600;
         cursor: pointer;
-        transition: background 0.15s ease, transform 0.12s ease;
+        transition:
+          background var(--dur) var(--ease),
+          transform 120ms var(--ease),
+          box-shadow var(--dur) var(--ease);
       }
 
       .btn:hover {
@@ -192,7 +285,8 @@
       }
 
       .btn-ghost:hover {
-        background: var(--bg-deep);
+        background: var(--surface);
+        border-color: var(--border-strong);
       }
 
       .btn-danger {
@@ -200,7 +294,7 @@
       }
 
       .btn-danger:hover {
-        background: #7f1515;
+        background: #991616;
       }
 
       .btn-row {
@@ -211,10 +305,11 @@
       }
 
       .error-banner {
-        margin: 0 0 0.85rem;
-        padding: 0.55rem 0.7rem;
+        margin: 0 0 0.9rem;
+        padding: 0.6rem 0.75rem;
         background: var(--danger-soft);
         color: var(--danger);
+        border: 1px solid #f0b4b4;
         border-radius: var(--radius-sm);
         font-size: 0.88rem;
       }
@@ -227,48 +322,69 @@
       }
 
       .sidebar {
-        background: #1a2421;
-        color: #e8efe9;
-        padding: 1.1rem 0.75rem 1.5rem;
+        background: var(--rail);
+        color: var(--rail-ink);
+        padding: 1.15rem 0.8rem 1.35rem;
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: 0.15rem;
         position: sticky;
         top: 0;
         height: 100vh;
         overflow-y: auto;
+        border-right: 1px solid #000;
       }
 
       .brand {
-        padding: 0.35rem 0.55rem 1rem;
+        padding: 0.25rem 0.55rem 1.15rem;
       }
 
       .brand .eyebrow {
-        font: 600 0.65rem/1 var(--mono);
-        letter-spacing: 0.16em;
+        font: 600 0.62rem/1 var(--mono);
+        letter-spacing: 0.18em;
         text-transform: uppercase;
-        color: #7dbaa3;
-        margin: 0 0 0.35rem;
+        color: #7ea0ff;
+        margin: 0 0 0.4rem;
       }
 
       .brand strong {
         display: block;
-        font-size: 1.05rem;
-        letter-spacing: -0.02em;
+        font-family: var(--display);
+        font-size: 1.22rem;
+        letter-spacing: -0.035em;
+        font-weight: 800;
+        line-height: 1.1;
+      }
+
+      .brand .tagline {
+        margin: 0.4rem 0 0;
+        font-size: 0.75rem;
+        color: var(--rail-muted);
+        line-height: 1.35;
+      }
+
+      .nav-group {
+        margin: 0.35rem 0 0.15rem;
+        padding: 0.45rem 0.55rem 0.2rem;
+        font: 600 0.62rem/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--rail-muted);
       }
 
       .nav-btn {
         display: block;
         width: 100%;
         text-align: left;
-        padding: 0.55rem 0.65rem;
+        padding: 0.52rem 0.65rem;
         border: none;
         border-radius: var(--radius-sm);
         background: transparent;
-        color: #c5d4cc;
+        color: #c5ccd8;
         cursor: pointer;
         font-size: 0.9rem;
-        transition: background 0.15s ease, color 0.15s ease;
+        font-weight: 500;
+        transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
       }
 
       .nav-btn:hover {
@@ -285,28 +401,41 @@
       .sidebar-foot {
         margin-top: auto;
         padding: 1rem 0.55rem 0;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        border-top: 1px solid var(--rail-line);
         display: flex;
         flex-direction: column;
-        gap: 0.4rem;
+        gap: 0.45rem;
       }
 
-      .sidebar-foot a,
-      .sidebar-foot .btn-ghost {
-        color: #c5d4cc;
-        border-color: rgba(255, 255, 255, 0.2);
-        font-size: 0.85rem;
+      .sidebar-foot a {
+        color: var(--rail-muted);
+        font-size: 0.84rem;
         text-decoration: none;
       }
 
+      .sidebar-foot a:hover {
+        color: #fff;
+      }
+
+      .sidebar-foot .btn-ghost {
+        color: var(--rail-ink);
+        border-color: rgba(255, 255, 255, 0.18);
+        font-size: 0.85rem;
+      }
+
+      .sidebar-foot .btn-ghost:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+
       .main {
-        padding: 1.25rem 1.5rem 2.5rem;
+        padding: 1.35rem 1.65rem 2.75rem;
         min-width: 0;
+        max-width: 1100px;
       }
 
       .panel {
         display: none;
-        animation: panel-in 0.22s ease;
+        animation: panel-in 0.26s var(--ease);
       }
 
       .panel.active {
@@ -316,7 +445,7 @@
       @keyframes panel-in {
         from {
           opacity: 0;
-          transform: translateY(6px);
+          transform: translateY(8px);
         }
         to {
           opacity: 1;
@@ -328,29 +457,89 @@
         .panel,
         .btn,
         .nav-btn,
-        .chip {
+        .chip,
+        .toast {
           animation: none !important;
           transition: none !important;
         }
       }
 
+      .panel-head {
+        margin-bottom: 1.15rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid var(--border);
+      }
+
       .panel h2 {
-        margin: 0 0 0.25rem;
-        font-size: 1.45rem;
-        letter-spacing: -0.03em;
+        margin: 0 0 0.35rem;
+        font-family: var(--display);
+        font-size: clamp(1.45rem, 2.5vw, 1.75rem);
+        letter-spacing: -0.035em;
+        font-weight: 800;
+        line-height: 1.1;
       }
 
       .panel .lede {
-        margin: 0 0 1.1rem;
+        margin: 0;
         color: var(--muted);
-        max-width: 42rem;
+        max-width: 46rem;
+        font-size: 0.95rem;
+      }
+
+      .callout {
+        display: grid;
+        gap: 0.35rem;
+        margin: 0 0 1rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        background: var(--surface-2);
+        font-size: 0.86rem;
+        line-height: 1.45;
+      }
+
+      .callout strong {
+        font: 600 0.68rem/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent-ink);
+      }
+
+      .callout p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .callout.warn {
+        background: var(--warn-soft);
+        border-color: #f0d2a8;
+      }
+
+      .callout.warn strong {
+        color: var(--warn);
+      }
+
+      .callout.danger {
+        background: var(--danger-soft);
+        border-color: #f0b4b4;
+      }
+
+      .callout.danger strong {
+        color: var(--danger);
+      }
+
+      .callout-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0.65rem;
+        margin-bottom: 1rem;
       }
 
       .grid-cards {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
         gap: 0.65rem;
-        margin-bottom: 1.1rem;
+        margin-bottom: 1.25rem;
       }
 
       .stat-card,
@@ -359,27 +548,43 @@
         background: var(--surface-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 0.9rem 1rem;
+        padding: 0.95rem 1.05rem;
         box-shadow: var(--shadow);
       }
 
       .stat-card .label {
-        font: 600 0.68rem/1 var(--mono);
+        font: 600 0.66rem/1 var(--mono);
         letter-spacing: 0.1em;
         text-transform: uppercase;
-        color: var(--muted);
+        color: var(--faint);
       }
 
       .stat-card .value {
-        margin-top: 0.35rem;
-        font-size: 1.35rem;
-        font-weight: 650;
+        margin-top: 0.4rem;
+        font-family: var(--display);
+        font-size: 1.4rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
         font-variant-numeric: tabular-nums;
+      }
+
+      .stat-card .sub {
+        margin-top: 0.25rem;
+        font-size: 0.74rem;
+        color: var(--muted);
+      }
+
+      .section-label {
+        font: 600 0.68rem/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--faint);
+        margin: 0 0 0.55rem;
       }
 
       .integ-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
         gap: 0.55rem;
       }
 
@@ -395,7 +600,7 @@
       }
 
       .integ-card .host {
-        font: 0.78rem/1.3 var(--mono);
+        font: 0.76rem/1.35 var(--mono);
         color: var(--muted);
         word-break: break-all;
       }
@@ -404,9 +609,9 @@
         display: inline-flex;
         align-items: center;
         width: fit-content;
-        padding: 0.15rem 0.45rem;
-        border-radius: 999px;
-        font: 600 0.72rem/1.2 var(--mono);
+        padding: 0.18rem 0.48rem;
+        border-radius: var(--radius-sm);
+        font: 600 0.7rem/1.2 var(--mono);
         letter-spacing: 0.04em;
         text-transform: uppercase;
       }
@@ -422,15 +627,15 @@
       }
 
       .chip-off {
-        background: #e8ebe8;
+        background: #eceef2;
         color: var(--muted);
       }
 
       .form-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        gap: 0.75rem 1rem;
-        margin-bottom: 0.5rem;
+        gap: 0.85rem 1rem;
+        margin-bottom: 0.35rem;
       }
 
       .form-grid .span-2 {
@@ -439,33 +644,56 @@
 
       .check-row {
         display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        justify-content: flex-end;
+        min-height: 2.5rem;
+        padding-bottom: 0.15rem;
+      }
+
+      .check-row .check {
+        display: flex;
         align-items: center;
         gap: 0.45rem;
-        min-height: 2.5rem;
-        padding-top: 1.1rem;
+        min-height: 2.2rem;
       }
 
       .check-row input {
-        width: 1.1rem;
-        height: 1.1rem;
+        width: 1.15rem;
+        height: 1.15rem;
         accent-color: var(--accent);
+      }
+
+      .box > h3,
+      .box > .box-title {
+        margin: 0 0 0.35rem;
+        font-size: 1rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+      }
+
+      .box > .box-lede {
+        margin: 0 0 0.85rem;
+        font-size: 0.84rem;
+        color: var(--muted);
       }
 
       .out {
         margin-top: 1rem;
-        background: #1a2421;
-        color: #dce8e1;
+        background: var(--rail);
+        color: #dce2eb;
         border-radius: var(--radius);
-        padding: 0.9rem 1rem;
+        padding: 0.95rem 1.05rem;
         max-height: min(55vh, 520px);
         overflow: auto;
         font: 0.8rem/1.45 var(--mono);
         white-space: pre-wrap;
         word-break: break-word;
+        border: 1px solid #000;
       }
 
       .out.empty {
-        color: #8aa397;
+        color: #8b95a8;
       }
 
       .result-sections {
@@ -478,13 +706,15 @@
         background: var(--surface-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
-        padding: 0.55rem 0.85rem;
+        padding: 0.55rem 0.9rem;
       }
 
       .result-sections summary {
         cursor: pointer;
         font-weight: 650;
         padding: 0.25rem 0;
+        font-family: var(--mono);
+        font-size: 0.86rem;
       }
 
       .result-sections pre {
@@ -501,8 +731,29 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 0.5rem;
-        margin: 0.75rem 0 0;
+        margin: 0.85rem 0 0;
         font-size: 0.9rem;
+        color: var(--muted);
+        min-height: 1.4rem;
+      }
+
+      .empty-teach {
+        margin-top: 1rem;
+        padding: 1.1rem 1.15rem;
+        border: 1px dashed var(--border-strong);
+        border-radius: var(--radius);
+        background: var(--surface);
+      }
+
+      .empty-teach h3 {
+        margin: 0 0 0.35rem;
+        font-size: 0.95rem;
+      }
+
+      .empty-teach p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.86rem;
       }
 
       .toast {
@@ -511,21 +762,23 @@
         right: 1rem;
         z-index: 40;
         max-width: min(360px, calc(100vw - 2rem));
-        padding: 0.7rem 1rem;
-        background: #1a2421;
-        color: #e8efe9;
+        padding: 0.75rem 1.05rem;
+        background: var(--rail);
+        color: var(--rail-ink);
         border-radius: var(--radius);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
         font-size: 0.88rem;
-        animation: panel-in 0.2s ease;
+        animation: panel-in 0.2s var(--ease);
+        border-left: 3px solid var(--accent);
       }
 
       .toast[hidden] {
         display: none !important;
       }
 
-      .mobile-nav {
-        display: none;
+      .stack {
+        display: grid;
+        gap: 0.85rem;
       }
 
       @media (max-width: 820px) {
@@ -542,13 +795,21 @@
           flex-direction: row;
           flex-wrap: wrap;
           align-items: center;
-          padding: 0.65rem 0.75rem;
-          gap: 0.35rem;
+          padding: 0.7rem 0.8rem;
+          gap: 0.3rem;
         }
 
         .brand {
           flex: 1 1 100%;
-          padding: 0.15rem 0.35rem 0.5rem;
+          padding: 0.1rem 0.35rem 0.55rem;
+        }
+
+        .brand .tagline {
+          display: none;
+        }
+
+        .nav-group {
+          display: none;
         }
 
         .nav-btn {
@@ -562,16 +823,13 @@
           flex: 1 1 100%;
           flex-direction: row;
           flex-wrap: wrap;
+          align-items: center;
           border-top: none;
           padding-top: 0.35rem;
         }
 
         .main {
-          padding: 1rem 0.85rem 2rem;
-        }
-
-        .mobile-nav {
-          display: contents;
+          padding: 1rem 0.9rem 2.25rem;
         }
       }
     </style>
@@ -579,11 +837,12 @@
   <body>
     <div id="gate">
       <div class="gate-card">
-        <p class="eyebrow">Operations</p>
+        <p class="eyebrow">Operator Console</p>
         <h1>Data Intelligence</h1>
         <p>
-          API-Schlüssel einmal eingeben. Er bleibt nur in dieser
-          Browser-Sitzung (sessionStorage) und wird als Bearer gesendet.
+          Melden Sie sich mit dem Server-API-Schlüssel an. Der Schlüssel bleibt nur
+          in dieser Browser-Sitzung (<code>sessionStorage</code>) und geht als
+          Bearer-Token an die API - nie in die Server-<code>.env</code>.
         </p>
         <p id="gate-error" class="error-banner" hidden role="alert"></p>
         <form id="gate-form">
@@ -596,38 +855,58 @@
               autocomplete="off"
               required
               minlength="8"
-              placeholder="Mind. 32 Zeichen (Server)"
+              placeholder="Wert aus DI_API_KEY / API_KEY"
             />
+            <p class="hint">
+              Mindestens 8 Zeichen; produktiv typischerweise 32+. Bei 401 bleibt
+              dieses Tor sichtbar.
+            </p>
           </div>
-          <button class="btn" type="submit">Anmelden</button>
+          <button class="btn" type="submit">Console öffnen</button>
         </form>
-        <p class="lede" style="margin-top: 1rem; margin-bottom: 0; font-size: 0.82rem">
-          <a href="/docs/">API-Dokumentation</a> · dauerhafte Secrets nur in
-          Server-<code>.env</code>
-        </p>
+        <div class="gate-meta">
+          Nach dem Login:
+          <ul>
+            <li>Dashboard zeigt Health, KI-Verbrauch und Integrationen</li>
+            <li>Anreicherung startet Jobs und pollt bis fertig</li>
+            <li>
+              <a href="/docs/">OpenAPI unter /docs/</a> für alle Routen
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
 
     <div id="app" hidden>
       <nav class="sidebar" aria-label="Hauptnavigation">
         <div class="brand">
-          <p class="eyebrow">Ops / Console</p>
+          <p class="eyebrow">Ops Console</p>
           <strong>Data Intelligence</strong>
+          <p class="tagline">Firmendaten anreichern, beobachten, zuordnen.</p>
         </div>
+
+        <p class="nav-group">Überblick</p>
         <button type="button" class="nav-btn" data-panel="dashboard" aria-current="page">
           Dashboard
         </button>
+
+        <p class="nav-group">Arbeit</p>
         <button type="button" class="nav-btn" data-panel="enrich">Anreicherung</button>
         <button type="button" class="nav-btn" data-panel="batch">Batch</button>
         <button type="button" class="nav-btn" data-panel="monitors">Monitore</button>
         <button type="button" class="nav-btn" data-panel="lists">Listen</button>
+
+        <p class="nav-group">Markt</p>
         <button type="button" class="nav-btn" data-panel="revenue">Umsatz</button>
         <button type="button" class="nav-btn" data-panel="tenders">Vergaben</button>
         <button type="button" class="nav-btn" data-panel="discover">Entdeckungen</button>
         <button type="button" class="nav-btn" data-panel="match">Match</button>
+
+        <p class="nav-group">System</p>
         <button type="button" class="nav-btn" data-panel="settings">Einstellungen</button>
+
         <div class="sidebar-foot">
-          <a href="/docs/">API Docs</a>
+          <a href="/docs/">API-Dokumentation</a>
           <button type="button" class="btn btn-ghost" id="logout-btn">Abmelden</button>
         </div>
       </nav>
@@ -635,76 +914,152 @@
       <main class="main">
         <!-- Dashboard -->
         <section class="panel active" id="panel-dashboard" aria-labelledby="h-dash">
-          <h2 id="h-dash">Dashboard</h2>
-          <p class="lede">
-            Health, KI-Verbrauch und konfigurierte Integrationen — ohne
-            Geheimniswerte.
-          </p>
+          <header class="panel-head">
+            <h2 id="h-dash">Dashboard</h2>
+            <p class="lede">
+              Kurzcheck: lebt die API, wie stark ist das KI-Kontingent belastet, und
+              welche Integrationen sind serverseitig verdrahtet.
+            </p>
+          </header>
+          <div class="callout-row">
+            <aside class="callout">
+              <strong>Wann nutzen</strong>
+              <p>Zu Schichtbeginn oder nach Config-Änderungen - vor teuren Batches.</p>
+            </aside>
+            <aside class="callout">
+              <strong>Was Sie sehen</strong>
+              <p>
+                Nur Flags und Hostnames. Keine Secrets, keine Token, kein Schreibzugriff
+                auf <code>.env</code>.
+              </p>
+            </aside>
+          </div>
           <div class="btn-row" style="margin-top: 0; margin-bottom: 1rem">
             <button type="button" class="btn" id="dash-refresh">Aktualisieren</button>
           </div>
+          <p class="section-label">Kennzahlen</p>
           <div class="grid-cards" id="dash-stats"></div>
-          <h3 style="font-size: 1rem; margin: 0 0 0.55rem">Integrationen</h3>
+          <p class="section-label">Integrationen</p>
           <div class="integ-grid" id="dash-integs"></div>
         </section>
 
         <!-- Enrichment -->
         <section class="panel" id="panel-enrich" aria-labelledby="h-enrich" hidden>
-          <h2 id="h-enrich">Anreicherung</h2>
-          <p class="lede">
-            Einzelne Firma anstoßen, Job pollen und Ergebnis strukturiert anzeigen.
-          </p>
+          <header class="panel-head">
+            <h2 id="h-enrich">Anreicherung</h2>
+            <p class="lede">
+              Eine Firma anstoßen: Crawl/Research läuft als Job. Danach sehen Sie Fakten,
+              Segmente, Signale und Quellen - getrennt von Ihrer Stammdaten-Wahrheit.
+            </p>
+          </header>
+          <div class="callout-row">
+            <aside class="callout">
+              <strong>Ablauf</strong>
+              <p>
+                POST startet den Job → Status pollt automatisch → Ergebnis erscheint
+                strukturiert und als Roh-JSON.
+              </p>
+            </aside>
+            <aside class="callout warn">
+              <strong>Kosten & Limits</strong>
+              <p>
+                Profil <code>deep</code> und „KI aktiv“ erhöhen Token- und Crawl-Last.
+                Vorschläge sind Hypothesen, keine Stammdaten-Überschreibung.
+              </p>
+            </aside>
+          </div>
           <form id="enrich-form" class="box">
+            <h3 class="box-title">Firma anreichern</h3>
+            <p class="box-lede">
+              External ID muss in Ihrem System eindeutig sein. Website HTTPS erleichtert
+              stabile Crawls.
+            </p>
             <div class="form-grid">
               <div class="field">
                 <label for="en-ext">External ID</label>
                 <input id="en-ext" name="external_id" required pattern="[\w.-]{1,120}" />
+                <p class="hint">Ihr Schlüssel, z. B. CRM-ID. Erlaubt: Buchstaben, Ziffern, . _ -</p>
               </div>
               <div class="field">
                 <label for="en-name">Firmenname</label>
                 <input id="en-name" name="company_name" required minlength="2" maxlength="200" />
+                <p class="hint">Wie auf der Website / im Handelsregister üblich.</p>
               </div>
               <div class="field span-2">
                 <label for="en-web">Website (HTTPS)</label>
                 <input id="en-web" name="website" type="url" required placeholder="https://…" />
+                <p class="hint">Start-URL für Research. Ohne gültige URL bricht der Job früh ab.</p>
               </div>
               <div class="field">
                 <label for="en-profile">Profil</label>
                 <select id="en-profile" name="profile">
-                  <option value="basic">basic</option>
-                  <option value="full" selected>full</option>
-                  <option value="deep">deep</option>
+                  <option value="basic">basic - schnell, schmal</option>
+                  <option value="full" selected>full - Standard</option>
+                  <option value="deep">deep - teurer, gründlicher</option>
                 </select>
+                <p class="hint">Steuert Tiefe von Crawl und Auswertung.</p>
               </div>
               <div class="field">
                 <label for="en-feed">Feed (optional)</label>
                 <input id="en-feed" name="feed" type="url" placeholder="https://…/rss" />
+                <p class="hint">RSS/Atom, falls bekannt - sonst leer lassen.</p>
               </div>
               <div class="check-row">
-                <input id="en-ai" name="ai_enabled" type="checkbox" />
-                <label for="en-ai">KI aktiv</label>
+                <div class="check">
+                  <input id="en-ai" name="ai_enabled" type="checkbox" />
+                  <label for="en-ai">KI aktiv</label>
+                </div>
+                <p class="hint">LLM-Analyse. Verbraucht Monatskontingent.</p>
               </div>
               <div class="check-row">
-                <input id="en-comp" name="competitor" type="checkbox" />
-                <label for="en-comp">Wettbewerber</label>
+                <div class="check">
+                  <input id="en-comp" name="competitor" type="checkbox" />
+                  <label for="en-comp">Wettbewerber</label>
+                </div>
+                <p class="hint">Markiert den Datensatz als Konkurrenz-Kontext.</p>
               </div>
             </div>
             <div class="btn-row">
               <button class="btn" type="submit">Recherche starten</button>
             </div>
-            <p class="status-line" id="enrich-status" aria-live="polite"></p>
+            <p class="status-line" id="enrich-status" aria-live="polite">
+              Noch kein Job gestartet.
+            </p>
           </form>
           <div class="result-sections" id="enrich-result"></div>
+          <div class="empty-teach" id="enrich-empty">
+            <h3>Noch kein Ergebnis</h3>
+            <p>
+              Nach Abschluss erscheinen Abschnitte wie <code>facts</code>,
+              <code>signals</code>, <code>sources</code> und ggf. <code>failed</code>.
+              Behandeln Sie alles als Vorschlag - prüfen Sie vor Übernahme in Stammdaten.
+            </p>
+          </div>
           <pre class="out empty" id="enrich-raw" hidden></pre>
         </section>
 
         <!-- Batch -->
         <section class="panel" id="panel-batch" aria-labelledby="h-batch" hidden>
-          <h2 id="h-batch">Batch</h2>
-          <p class="lede">
-            JSON-Array mit 1–100 Firmenobjekten (wie Einzel-Anreicherung).
-          </p>
+          <header class="panel-head">
+            <h2 id="h-batch">Batch</h2>
+            <p class="lede">
+              Mehrere Firmen in einem Request. Jedes Objekt folgt dem gleichen Schema wie
+              die Einzel-Anreicherung.
+            </p>
+          </header>
+          <aside class="callout warn">
+            <strong>Achtung</strong>
+            <p>
+              1–100 Einträge. Mit KI und <code>deep</code> skalieren Kosten und Laufzeit
+              linear. Lieber in Wellen starten und Dashboard-Verbrauch beobachten.
+            </p>
+          </aside>
           <form id="batch-form" class="box">
+            <h3 class="box-title">JSON-Array senden</h3>
+            <p class="box-lede">
+              Antwort enthält Job-IDs bzw. Fehler pro Eintrag. Danach einzeln über Jobs
+              oder Listen nachverfolgen.
+            </p>
             <div class="field">
               <label for="batch-json">Payload (JSON-Array)</label>
               <textarea
@@ -714,33 +1069,49 @@
                 required
                 placeholder='[{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"full"}]'
               ></textarea>
+              <p class="hint">Muss gültiges JSON sein. Kein Wrapper-Objekt - direktes Array.</p>
             </div>
             <div class="btn-row">
               <button class="btn" type="submit">Batch senden</button>
             </div>
           </form>
-          <pre class="out empty" id="batch-out">Noch keine Antwort.</pre>
+          <pre class="out empty" id="batch-out">Noch keine Antwort. Senden Sie ein Array, um Jobs anzustoßen.</pre>
         </section>
 
         <!-- Monitors -->
         <section class="panel" id="panel-monitors" aria-labelledby="h-mon" hidden>
-          <h2 id="h-mon">Monitore</h2>
-          <p class="lede">
-            Täglicher Abruf 05:00 UTC. POST ersetzt die Konfiguration für dieselbe ID.
-          </p>
+          <header class="panel-head">
+            <h2 id="h-mon">Monitore</h2>
+            <p class="lede">
+              Dauerbeobachtung: gespeicherte Firmen werden täglich um 05:00 UTC erneut
+              abgerufen. Gleicher External-ID überschreibt die Konfiguration.
+            </p>
+          </header>
+          <aside class="callout">
+            <strong>Wann nutzen</strong>
+            <p>
+              Für Stammkunden oder strategische Wettbewerber, die regelmäßig aktualisiert
+              werden sollen - nicht für einmalige Spot-Checks (dafür Anreicherung).
+            </p>
+          </aside>
           <form id="mon-form" class="box">
+            <h3 class="box-title">Monitor speichern</h3>
+            <p class="box-lede">POST legt an oder ersetzt. Liste laden zeigt alle aktiven Monitore.</p>
             <div class="form-grid">
               <div class="field">
                 <label for="mon-ext">External ID</label>
                 <input id="mon-ext" name="external_id" required pattern="[\w.-]{1,120}" />
+                <p class="hint">Gleicher Schlüssel wie in der Anreicherung.</p>
               </div>
               <div class="field">
                 <label for="mon-name">Firmenname</label>
                 <input id="mon-name" name="company_name" required minlength="2" />
+                <p class="hint">Anzeigename für den geplanten Lauf.</p>
               </div>
               <div class="field span-2">
                 <label for="mon-web">Website</label>
                 <input id="mon-web" name="website" type="url" required />
+                <p class="hint">Ziel-URL für den täglichen Check.</p>
               </div>
               <div class="field">
                 <label for="mon-profile">Profil</label>
@@ -749,6 +1120,7 @@
                   <option value="full" selected>full</option>
                   <option value="deep">deep</option>
                 </select>
+                <p class="hint">Tiefe gilt für jeden geplanten Lauf.</p>
               </div>
             </div>
             <div class="btn-row">
@@ -756,170 +1128,283 @@
               <button type="button" class="btn btn-ghost" id="mon-list-btn">Liste laden</button>
             </div>
           </form>
-          <div class="field" style="margin-top: 1rem; max-width: 28rem">
-            <label for="mon-del">Monitor löschen (ID)</label>
-            <div class="btn-row" style="margin-top: 0">
-              <input id="mon-del" style="flex: 1; min-width: 8rem; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: var(--radius-sm)" />
-              <button type="button" class="btn btn-danger" id="mon-del-btn">Löschen</button>
+          <div class="box" style="margin-top: 0.85rem">
+            <h3 class="box-title">Monitor löschen</h3>
+            <p class="box-lede">Unwiderruflich entfernt die geplante Beobachtung - nicht die historischen Jobs.</p>
+            <div class="field" style="margin-bottom: 0; max-width: 28rem">
+              <label for="mon-del">External ID</label>
+              <div class="btn-row" style="margin-top: 0">
+                <input
+                  id="mon-del"
+                  style="
+                    flex: 1;
+                    min-width: 8rem;
+                    padding: 0.55rem 0.7rem;
+                    border: 1px solid var(--border);
+                    border-radius: var(--radius-sm);
+                    background: var(--surface);
+                  "
+                />
+                <button type="button" class="btn btn-danger" id="mon-del-btn">Löschen</button>
+              </div>
             </div>
           </div>
-          <pre class="out empty" id="mon-out">Noch keine Antwort.</pre>
+          <pre class="out empty" id="mon-out">Noch keine Antwort. Speichern oder Liste laden.</pre>
         </section>
 
         <!-- Lists -->
         <section class="panel" id="panel-lists" aria-labelledby="h-lists" hidden>
-          <h2 id="h-lists">Listen</h2>
-          <p class="lede">Signale, Segmente, Chancen und Wettbewerber (je 100 ab Offset).</p>
-          <div class="btn-row" style="margin-top: 0">
-            <button type="button" class="btn" data-list="signals">Signale</button>
-            <button type="button" class="btn btn-ghost" data-list="segments">Segmente</button>
-            <button type="button" class="btn btn-ghost" data-list="opportunities">Chancen</button>
-            <button type="button" class="btn btn-ghost" data-list="competitors">Wettbewerb</button>
+          <header class="panel-head">
+            <h2 id="h-lists">Listen</h2>
+            <p class="lede">
+              Gespeicherte Auswertungsergebnisse blättern: Signale, Segmente, Chancen und
+              Wettbewerber - je 100 ab Offset.
+            </p>
+          </header>
+          <aside class="callout">
+            <strong>Hinweis</strong>
+            <p>
+              Das sind abgeleitete Insights aus Anreicherungen, keine manuell gepflegte
+              Stammdaten-Tabelle.
+            </p>
+          </aside>
+          <div class="box">
+            <h3 class="box-title">Bereich wählen</h3>
+            <p class="box-lede">Offset verschiebt das Fenster; Antwort erscheint unten als JSON.</p>
+            <div class="btn-row" style="margin-top: 0">
+              <button type="button" class="btn" data-list="signals">Signale</button>
+              <button type="button" class="btn btn-ghost" data-list="segments">Segmente</button>
+              <button type="button" class="btn btn-ghost" data-list="opportunities">
+                Chancen
+              </button>
+              <button type="button" class="btn btn-ghost" data-list="competitors">
+                Wettbewerb
+              </button>
+            </div>
+            <div class="field" style="max-width: 10rem; margin-top: 0.85rem; margin-bottom: 0">
+              <label for="list-offset">Offset</label>
+              <input id="list-offset" type="number" min="0" value="0" />
+              <p class="hint">0 = neueste Seite. 100 = nächste 100 Einträge.</p>
+            </div>
           </div>
-          <div class="field" style="max-width: 10rem; margin-top: 0.75rem">
-            <label for="list-offset">Offset</label>
-            <input id="list-offset" type="number" min="0" value="0" />
-          </div>
-          <pre class="out empty" id="lists-out">Bereich wählen.</pre>
+          <pre class="out empty" id="lists-out">Bereich wählen, um Einträge zu laden.</pre>
         </section>
 
         <!-- Revenue -->
         <section class="panel" id="panel-revenue" aria-labelledby="h-rev" hidden>
-          <h2 id="h-rev">Umsatz</h2>
-          <p class="lede">30-Tage-Vergleich; <code>review_decline</code> bei starkem Rückgang.</p>
+          <header class="panel-head">
+            <h2 id="h-rev">Umsatz</h2>
+            <p class="lede">
+              30-Tage-Vergleich der erfassten Umsatzsignale. Starke Rückgänge können
+              <code>review_decline</code> markieren.
+            </p>
+          </header>
+          <aside class="callout warn">
+            <strong>Interpretation</strong>
+            <p>
+              Signal, kein Buchhaltungsabschluss. Nutzen Sie es als Hinweis für manuelle
+              Prüfung - nicht als alleinige Steuerungsgröße.
+            </p>
+          </aside>
           <div class="btn-row" style="margin-top: 0">
-            <button type="button" class="btn" id="rev-load">Laden</button>
+            <button type="button" class="btn" id="rev-load">Umsatz laden</button>
           </div>
-          <pre class="out empty" id="rev-out">Noch keine Daten.</pre>
+          <pre class="out empty" id="rev-out">Noch keine Daten. Laden startet den Abruf.</pre>
         </section>
 
         <!-- Tenders -->
         <section class="panel" id="panel-tenders" aria-labelledby="h-ten" hidden>
-          <h2 id="h-ten">Vergaben</h2>
-          <p class="lede">Lokale Suche, DE-Tagesimport und TED-Abfrage.</p>
-          <div class="box" style="margin-bottom: 0.75rem">
-            <div class="form-grid">
-              <div class="field span-2">
-                <label for="ten-q">Suche (lokal)</label>
-                <input id="ten-q" placeholder="z. B. Tiefbau" />
+          <header class="panel-head">
+            <h2 id="h-ten">Vergaben</h2>
+            <p class="lede">
+              Öffentliche Aufträge: lokale Suche in bereits importierten Daten, DE-Tagesimport
+              und TED-Abfrage.
+            </p>
+          </header>
+          <div class="stack">
+            <div class="box">
+              <h3 class="box-title">Lokale Suche</h3>
+              <p class="box-lede">Durchsucht bereits gespeicherte Vergaben - kein neuer Import.</p>
+              <div class="form-grid">
+                <div class="field span-2" style="margin-bottom: 0">
+                  <label for="ten-q">Suchbegriff</label>
+                  <input id="ten-q" placeholder="z. B. Tiefbau" />
+                  <p class="hint">Freitext über Titel/Beschreibung der lokalen Indexdaten.</p>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="ten-search">Suchen</button>
               </div>
             </div>
-            <div class="btn-row">
-              <button type="button" class="btn" id="ten-search">Suchen</button>
-            </div>
-          </div>
-          <div class="box" style="margin-bottom: 0.75rem">
-            <div class="form-grid">
-              <div class="field">
-                <label for="ten-day">DE Import (Tag)</label>
-                <input id="ten-day" type="date" />
+            <div class="box">
+              <h3 class="box-title">DE-Tagesimport</h3>
+              <p class="box-lede">Holt den deutschen Tagesfeed für das gewählte Datum.</p>
+              <div class="form-grid">
+                <div class="field" style="margin-bottom: 0">
+                  <label for="ten-day">Tag</label>
+                  <input id="ten-day" type="date" />
+                  <p class="hint">Üblicherweise gestern oder heute - je nach Feed-Verfügbarkeit.</p>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="ten-de">DE importieren</button>
               </div>
             </div>
-            <div class="btn-row">
-              <button type="button" class="btn" id="ten-de">DE importieren</button>
-            </div>
-          </div>
-          <div class="box">
-            <div class="form-grid">
-              <div class="field span-2">
-                <label for="ten-ted">TED Query</label>
-                <input id="ten-ted" placeholder='z. B. CY=DE' />
+            <div class="box">
+              <h3 class="box-title">TED abfragen</h3>
+              <p class="box-lede">Europäische TED-Suche. Query-Syntax der TED-API.</p>
+              <div class="form-grid">
+                <div class="field span-2" style="margin-bottom: 0">
+                  <label for="ten-ted">TED Query</label>
+                  <input id="ten-ted" placeholder="z. B. CY=DE" />
+                  <p class="hint">Mindestens 2 Zeichen. Beispiel: Land-Filter <code>CY=DE</code>.</p>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="ten-ted-btn">TED abfragen</button>
               </div>
             </div>
-            <div class="btn-row">
-              <button type="button" class="btn" id="ten-ted-btn">TED abfragen</button>
-            </div>
           </div>
-          <pre class="out empty" id="ten-out">Noch keine Antwort.</pre>
+          <pre class="out empty" id="ten-out">Noch keine Antwort. Suche, Import oder TED starten.</pre>
         </section>
 
         <!-- Discoveries -->
         <section class="panel" id="panel-discover" aria-labelledby="h-disc" hidden>
-          <h2 id="h-disc">Entdeckungen</h2>
-          <p class="lede">SearXNG-Suche (erfordert SEARCH_URL). Unbestätigte Kandidaten.</p>
+          <header class="panel-head">
+            <h2 id="h-disc">Entdeckungen</h2>
+            <p class="lede">
+              SearXNG-gestützte Firmensuche. Liefert unbestätigte Kandidaten - erst nach
+              Prüfung anreichern.
+            </p>
+          </header>
+          <aside class="callout warn">
+            <strong>Voraussetzung</strong>
+            <p>
+              Braucht konfiguriertes <code>SEARCH_URL</code>. Ohne SearXNG schlägt der
+              Aufruf fehl (Status auf dem Dashboard prüfen).
+            </p>
+          </aside>
           <form id="disc-form" class="box">
+            <h3 class="box-title">Kandidaten suchen</h3>
+            <p class="box-lede">Ergebnis ist Rohsuche - keine Garantie auf Firmenidentität.</p>
             <div class="field">
               <label for="disc-q">Suchbegriff</label>
               <input id="disc-q" required minlength="2" placeholder="Tiefbau Berlin" />
+              <p class="hint">Branche + Ort funktioniert oft besser als nur der Firmenname.</p>
             </div>
             <div class="btn-row">
               <button class="btn" type="submit">Suchen</button>
             </div>
           </form>
-          <pre class="out empty" id="disc-out">Noch keine Antwort.</pre>
+          <pre class="out empty" id="disc-out">Noch keine Antwort. Suchbegriff eingeben und starten.</pre>
         </section>
 
         <!-- Match -->
         <section class="panel" id="panel-match" aria-labelledby="h-match" hidden>
-          <h2 id="h-match">Match LEI / Places</h2>
-          <p class="lede">GLEIF-LEI und Orts-/Firmenkandidaten (Overture oder Nominatim).</p>
-          <form id="lei-form" class="box" style="margin-bottom: 0.75rem">
-            <strong>LEI</strong>
-            <div class="form-grid" style="margin-top: 0.65rem">
-              <div class="field">
-                <label for="lei-name">Name</label>
-                <input id="lei-name" required minlength="2" />
+          <header class="panel-head">
+            <h2 id="h-match">Match LEI / Places</h2>
+            <p class="lede">
+              Identitäts-Abgleich: GLEIF-LEI und Orts-/Firmenkandidaten über Overture oder
+              Nominatim.
+            </p>
+          </header>
+          <aside class="callout">
+            <strong>Zweck</strong>
+            <p>
+              Treffer sind Vorschläge zur Verknüpfung - nicht automatisch in Stammdaten
+              geschrieben.
+            </p>
+          </aside>
+          <div class="stack">
+            <form id="lei-form" class="box">
+              <h3 class="box-title">LEI suchen</h3>
+              <p class="box-lede">Legal Entity Identifier über GLEIF. Land als ISO-2.</p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="lei-name">Name</label>
+                  <input id="lei-name" required minlength="2" />
+                  <p class="hint">Offizieller Entitätsname, nicht Markenname.</p>
+                </div>
+                <div class="field">
+                  <label for="lei-country">Land</label>
+                  <input id="lei-country" value="DE" maxlength="2" />
+                  <p class="hint">ISO-2, Standard DE.</p>
+                </div>
+                <div class="field">
+                  <label for="lei-city">Stadt (optional)</label>
+                  <input id="lei-city" />
+                  <p class="hint">Grenzt Treffer ein, wenn der Name häufig vorkommt.</p>
+                </div>
               </div>
-              <div class="field">
-                <label for="lei-country">Land</label>
-                <input id="lei-country" value="DE" maxlength="2" />
+              <div class="btn-row">
+                <button class="btn" type="submit">LEI suchen</button>
               </div>
-              <div class="field">
-                <label for="lei-city">Stadt (optional)</label>
-                <input id="lei-city" />
+            </form>
+            <form id="places-form" class="box">
+              <h3 class="box-title">Places suchen</h3>
+              <p class="box-lede">
+                Geo/Firmenorte. Nutzt Overture falls konfiguriert, sonst Nominatim.
+              </p>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="pl-name">Name</label>
+                  <input id="pl-name" required minlength="2" />
+                  <p class="hint">Ort oder Firmenbezeichnung am Standort.</p>
+                </div>
+                <div class="field">
+                  <label for="pl-city">Stadt</label>
+                  <input id="pl-city" />
+                  <p class="hint">Optional, verbessert Trefferqualität.</p>
+                </div>
+                <div class="field span-2">
+                  <label for="pl-addr">Adresse</label>
+                  <input id="pl-addr" />
+                  <p class="hint">Straße/Hausnr. wenn bekannt.</p>
+                </div>
+                <div class="field span-2">
+                  <label for="pl-web">Website</label>
+                  <input id="pl-web" type="url" />
+                  <p class="hint">Hilft bei der Disambiguierung gleichnamiger Orte.</p>
+                </div>
               </div>
-            </div>
-            <div class="btn-row">
-              <button class="btn" type="submit">LEI suchen</button>
-            </div>
-          </form>
-          <form id="places-form" class="box">
-            <strong>Places</strong>
-            <div class="form-grid" style="margin-top: 0.65rem">
-              <div class="field">
-                <label for="pl-name">Name</label>
-                <input id="pl-name" required minlength="2" />
+              <div class="btn-row">
+                <button class="btn" type="submit">Places suchen</button>
               </div>
-              <div class="field">
-                <label for="pl-city">Stadt</label>
-                <input id="pl-city" />
-              </div>
-              <div class="field span-2">
-                <label for="pl-addr">Adresse</label>
-                <input id="pl-addr" />
-              </div>
-              <div class="field span-2">
-                <label for="pl-web">Website</label>
-                <input id="pl-web" type="url" />
-              </div>
-            </div>
-            <div class="btn-row">
-              <button class="btn" type="submit">Places suchen</button>
-            </div>
-          </form>
-          <pre class="out empty" id="match-out">Noch keine Antwort.</pre>
+            </form>
+          </div>
+          <pre class="out empty" id="match-out">Noch keine Antwort. LEI oder Places ausführen.</pre>
         </section>
 
         <!-- Settings -->
         <section class="panel" id="panel-settings" aria-labelledby="h-set" hidden>
-          <h2 id="h-set">Einstellungen</h2>
-          <p class="lede">
-            Dauerhafte Secrets liegen in der Server-<code>.env</code> und erfordern einen
-            Neustart. Dieses Panel zeigt nur Status-Flags und speichert
-            <strong>Konsolen-Defaults</strong> lokal (localStorage) — kein Schreiben von
-            <code>.env</code> aus dem Browser.
-          </p>
-          <div class="box" style="margin-bottom: 0.75rem">
-            <h3 style="margin: 0 0 0.55rem; font-size: 1rem">Server-Status</h3>
-            <div class="integ-grid" id="set-integs"></div>
-            <p class="lede" style="margin: 0.75rem 0 0; font-size: 0.85rem">
-              Webhook-Test: Empfänger und Secret nur serverseitig setzen. Die Console
-              löst keine Testzustellung aus — Abschluss-Events prüfen Sie am Zielsystem
-              oder über Job-Polling.
+          <header class="panel-head">
+            <h2 id="h-set">Einstellungen</h2>
+            <p class="lede">
+              Server-Flags aus <code>GET /v1/status</code> plus lokale Konsolen-Defaults.
+              Secrets gehören nur in die Server-<code>.env</code> und brauchen einen Neustart.
             </p>
+          </header>
+          <aside class="callout danger">
+            <strong>Sicherheit</strong>
+            <p>
+              Dieser Browser schreibt niemals die Server-<code>.env</code>. API-Key nur in
+              <code>sessionStorage</code>; Defaults nur in <code>localStorage</code>.
+            </p>
+          </aside>
+          <div class="box" style="margin-bottom: 0.85rem">
+            <h3 class="box-title">Server-Status</h3>
+            <p class="box-lede">
+              Welche Integrationen sind verdrahtet. Webhook-Tests laufen nicht aus der
+              Console - prüfen Sie Empfänger und Job-Events separat.
+            </p>
+            <div class="integ-grid" id="set-integs"></div>
           </div>
           <form id="prefs-form" class="box">
-            <h3 style="margin: 0 0 0.55rem; font-size: 1rem">Konsolen-Defaults</h3>
+            <h3 class="box-title">Konsolen-Defaults</h3>
+            <p class="box-lede">
+              Gelten nur in diesem Browser: vorausgefülltes Profil und Poll-Intervall für
+              laufende Jobs.
+            </p>
             <div class="form-grid">
               <div class="field">
                 <label for="pref-profile">Standard-Profil</label>
@@ -928,10 +1413,12 @@
                   <option value="full">full</option>
                   <option value="deep">deep</option>
                 </select>
+                <p class="hint">Vorauswahl in Anreicherung und Monitoren.</p>
               </div>
               <div class="field">
                 <label for="pref-poll">Poll-Intervall (ms)</label>
                 <input id="pref-poll" type="number" min="500" max="30000" step="100" />
+                <p class="hint">500–30000. Niedriger = schnellere UI, mehr Requests.</p>
               </div>
             </div>
             <div class="btn-row">
@@ -1017,7 +1504,7 @@
           }
           if (r.status === 401) {
             clearKey();
-            enterGate("Sitzung ungültig — bitte erneut anmelden.");
+            enterGate("Sitzung ungültig - bitte erneut anmelden.");
             throw new Error("unauthorized");
           }
           return { ok: r.ok, status: r.status, data };
@@ -1086,11 +1573,18 @@
             overture: "Overture Places",
             nominatim: "Nominatim",
           };
-          target.innerHTML = Object.entries(integrations || {})
+          const entries = Object.entries(integrations || {});
+          if (!entries.length) {
+            target.innerHTML =
+              `<article class="integ-card"><span class="name">Keine Daten</span>` +
+              `<span class="host">Status konnte nicht geladen werden.</span></article>`;
+            return;
+          }
+          target.innerHTML = entries
             .map(([k, v]) => {
               const host = v.hostname
                 ? `<span class="host">${escapeHtml(v.hostname)}</span>`
-                : `<span class="host">—</span>`;
+                : `<span class="host">kein Host</span>`;
               const extra = [
                 v.mode ? `Modus: ${escapeHtml(v.mode)}` : "",
                 v.note ? escapeHtml(v.note) : "",
@@ -1119,23 +1613,23 @@
         async function refreshDashboard() {
           const stats = $("#dash-stats");
           const integs = $("#dash-integs");
-          stats.innerHTML = `<div class="stat-card"><div class="label">Status</div><div class="value">…</div></div>`;
+          stats.innerHTML = `<div class="stat-card"><div class="label">Status</div><div class="value">…</div><div class="sub">Lädt</div></div>`;
           try {
             const health = await fetch("/health").then((r) => r.json());
             const usage = await api("usage");
             const status = await api("status");
             const u = usage.data || {};
             stats.innerHTML = `
-              <div class="stat-card"><div class="label">Health</div><div class="value">${health.ok ? "OK" : "FAIL"}</div></div>
-              <div class="stat-card"><div class="label">KI-Limit / Monat</div><div class="value">${escapeHtml(String(u.limit ?? "—"))}</div></div>
-              <div class="stat-card"><div class="label">Reserviert</div><div class="value">${escapeHtml(String(u.reserved_calls ?? "—"))}</div></div>
-              <div class="stat-card"><div class="label">Tokens</div><div class="value">${escapeHtml(String(u.reported_tokens ?? "—"))}</div></div>
-              <div class="stat-card"><div class="label">API-Version</div><div class="value" style="font-size:1rem">${escapeHtml(String(status.data?.version || "—"))}</div></div>
+              <div class="stat-card"><div class="label">Health</div><div class="value">${health.ok ? "OK" : "FAIL"}</div><div class="sub">GET /health</div></div>
+              <div class="stat-card"><div class="label">KI-Limit / Monat</div><div class="value">${escapeHtml(String(u.limit ?? "-"))}</div><div class="sub">Soft-Cap Calls</div></div>
+              <div class="stat-card"><div class="label">Reserviert</div><div class="value">${escapeHtml(String(u.reserved_calls ?? "-"))}</div><div class="sub">Laufende Jobs</div></div>
+              <div class="stat-card"><div class="label">Tokens</div><div class="value">${escapeHtml(String(u.reported_tokens ?? "-"))}</div><div class="sub">Gemeldet</div></div>
+              <div class="stat-card"><div class="label">API-Version</div><div class="value" style="font-size:1.05rem">${escapeHtml(String(status.data?.version || "-"))}</div><div class="sub">Build</div></div>
             `;
             renderIntegs(integs, status.data?.integrations);
           } catch (e) {
             if (e.message !== "unauthorized")
-              stats.innerHTML = `<div class="stat-card"><div class="label">Fehler</div><div class="value" style="font-size:0.95rem">Laden fehlgeschlagen</div></div>`;
+              stats.innerHTML = `<div class="stat-card"><div class="label">Fehler</div><div class="value" style="font-size:0.95rem">Laden fehlgeschlagen</div><div class="sub">Netzwerk oder Auth</div></div>`;
           }
         }
 
@@ -1164,11 +1658,14 @@
         }
 
         function renderJobResult(container, job) {
+          const empty = $("#enrich-empty");
           const result = job?.result;
           if (!result) {
             container.innerHTML = "";
+            if (empty) empty.hidden = false;
             return;
           }
+          if (empty) empty.hidden = true;
           const keys = [
             "facts",
             "segments",
@@ -1181,11 +1678,23 @@
             "change_detail",
             "checked_at",
           ];
+          const labels = {
+            facts: "Fakten",
+            segments: "Segmente",
+            signals: "Signale",
+            opportunities: "Chancen",
+            sources: "Quellen",
+            failed: "Fehlgeschlagen",
+            analysis: "Analyse (KI)",
+            changed: "Geändert",
+            change_detail: "Änderungsdetail",
+            checked_at: "Geprüft am",
+          };
           container.innerHTML = keys
             .filter((k) => result[k] !== undefined && result[k] !== null)
             .map(
               (k) => `<details open>
-                <summary>${escapeHtml(k)}</summary>
+                <summary>${escapeHtml(labels[k] || k)} <span style="color:var(--faint);font-weight:500">(${escapeHtml(k)})</span></summary>
                 <pre>${escapeHtml(JSON.stringify(result[k], null, 2))}</pre>
               </details>`,
             )
@@ -1202,7 +1711,7 @@
             const { data, ok } = await api("jobs/" + id);
             if (seq !== enrichSeq) return;
             const state = data?.state || "?";
-            statusEl.textContent = `Job ${id} — ${state}`;
+            statusEl.textContent = `Job ${id} - ${state}`;
             if (state === "completed" || state === "failed") {
               renderJobResult(resultEl, data);
               showOut($("#enrich-raw"), data, !ok || state === "failed");
@@ -1214,7 +1723,6 @@
           statusEl.textContent = "Timeout beim Warten auf den Job.";
         }
 
-        // —— Wire events ——
         $("#gate-form").addEventListener("submit", async (e) => {
           e.preventDefault();
           const key = $("#gate-key").value.trim();
@@ -1256,6 +1764,8 @@
           const body = companyFromForm(e.target);
           $("#enrich-status").textContent = "Wird gestartet…";
           $("#enrich-result").innerHTML = "";
+          const empty = $("#enrich-empty");
+          if (empty) empty.hidden = true;
           const { ok, data, status } = await api("enrichments", {
             method: "POST",
             body,
@@ -1264,6 +1774,7 @@
             $("#enrich-status").textContent = "Fehler " + status;
             showOut($("#enrich-raw"), data, true);
             $("#enrich-raw").hidden = false;
+            if (empty) empty.hidden = false;
             return;
           }
           toast("Job " + data.id);
@@ -1409,7 +1920,6 @@
           toast("Defaults gespeichert");
         });
 
-        // Boot
         if (getKey()) {
           api("usage")
             .then(({ ok }) => {
