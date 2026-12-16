@@ -1,0 +1,233 @@
+/**
+ * Unit tests for Phase 2 integrations (Crawl4AI, ChangeDetection, GLEIF/Overture, tenders).
+ */
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  staticInsufficient,
+  crawlRendered,
+  crawl4aiMode,
+} from "../src/crawl4ai.ts";
+import { detectChange } from "../src/changedetection.ts";
+import {
+  suggestLei,
+  suggestPlaces,
+  _resetRateLimits,
+} from "../src/match.ts";
+import { german, ted, ocds, SourceError } from "../src/sources.ts";
+import { research, company } from "../src/research.ts";
+
+test("staticInsufficient detects SPA shells", () => {
+  const real =
+    "<html><body>" +
+    "Tiefbau und Leitungsbau in Berlin mit Impressum und Kontaktseite. ".repeat(3) +
+    "</body></html>";
+  assert.equal(staticInsufficient(real), false);
+  assert.equal(staticInsufficient('<div id="root"></div>'), true);
+  assert.equal(staticInsufficient("<html></html>"), true);
+});
+
+test("crawl4aiMode defaults to fallback", () => {
+  delete process.env.CRAWL4AI_MODE;
+  assert.equal(crawl4aiMode(), "fallback");
+  process.env.CRAWL4AI_MODE = "always";
+  assert.equal(crawl4aiMode(), "always");
+  delete process.env.CRAWL4AI_MODE;
+});
+
+test("crawlRendered parses Crawl4AI response", async (t) => {
+  process.env.CRAWL4AI_URL = "http://crawl4ai.test";
+  t.after(() => {
+    delete process.env.CRAWL4AI_URL;
+  });
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      success: true,
+      results: [{ cleaned_html: "<body>Rendered Tiefbau page</body>", success: true }],
+    }),
+  );
+  assert.match(await crawlRendered("https://firma.example"), /Tiefbau/);
+});
+
+test("crawlRendered fails clearly when empty", async (t) => {
+  process.env.CRAWL4AI_URL = "http://crawl4ai.test";
+  t.after(() => delete process.env.CRAWL4AI_URL);
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ success: true, results: [{}] }),
+  );
+  await assert.rejects(() => crawlRendered("https://firma.example"), /crawl4ai_empty/);
+});
+
+test("detectChange records provider errors without throwing", async (t) => {
+  process.env.CHANGEDETECTION_URL = "http://cd.test";
+  t.after(() => delete process.env.CHANGEDETECTION_URL);
+  t.mock.method(globalThis, "fetch", async () => {
+    throw Error("network");
+  });
+  const detail = await detectChange("https://firma.example", "abc");
+  assert.equal(detail.provider, "changedetection");
+  assert.equal(detail.changed, null);
+  assert.match(String(detail.error), /network|changedetection/);
+});
+
+test("detectChange uses watch history digest", async (t) => {
+  process.env.CHANGEDETECTION_URL = "http://cd.test";
+  process.env.CHANGEDETECTION_API_KEY = "k".repeat(32);
+  t.after(() => {
+    delete process.env.CHANGEDETECTION_URL;
+    delete process.env.CHANGEDETECTION_API_KEY;
+  });
+  t.mock.method(globalThis, "fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url.endsWith("/api/v1/watch") && (!init || init.method === "GET" || !init.method)) {
+      return Response.json({
+        "watch-1": { uuid: "watch-1", url: "https://firma.example", last_changed: 0 },
+      });
+    }
+    if (url.endsWith("/api/v1/watch/watch-1/history")) {
+      return Response.json({ "100": "/api/v1/watch/watch-1/history/100" });
+    }
+    if (url.includes("/history/100")) {
+      return new Response("snapshot-body");
+    }
+    return new Response("nope", { status: 404 });
+  });
+  const detail = await detectChange("https://firma.example", "deadbeef");
+  assert.equal(detail.watch_id, "watch-1");
+  assert.equal(detail.changed, true);
+  assert.ok(detail.snapshot_digest);
+});
+
+test("suggestLei maps GLEIF JSON:API", async (t) => {
+  _resetRateLimits();
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      data: [
+        {
+          id: "5493001KJTIIGC8Y1R12",
+          attributes: {
+            lei: "5493001KJTIIGC8Y1R12",
+            entity: {
+              legalName: { name: "Example GmbH" },
+              status: "ACTIVE",
+              jurisdiction: "DE",
+              legalAddress: { city: "Berlin", country: "DE" },
+            },
+          },
+        },
+      ],
+    }),
+  );
+  const r = await suggestLei({ name: "Example GmbH", country: "DE" });
+  assert.equal(r.cached, false);
+  assert.equal(r.candidates[0].lei, "5493001KJTIIGC8Y1R12");
+  assert.equal(r.candidates[0].source, "gleif");
+});
+
+test("suggestPlaces uses Overture URL when set", async (t) => {
+  _resetRateLimits();
+  process.env.OVERTURE_URL = "http://overture.test";
+  t.after(() => delete process.env.OVERTURE_URL);
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      results: [{ name: "Example GmbH", city: "Hamburg", country: "DE", id: "ov-1" }],
+    }),
+  );
+  const r = await suggestPlaces({ name: "Example GmbH", city: "Hamburg" });
+  assert.equal(r.provider, "overture");
+  assert.equal(r.candidates[0].source, "overture");
+});
+
+test("suggestPlaces falls back to Nominatim", async (t) => {
+  _resetRateLimits();
+  delete process.env.OVERTURE_URL;
+  process.env.NOMINATIM_DISABLE = "";
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json([
+      {
+        name: "Beispiel AG",
+        display_name: "Beispiel AG, Berlin",
+        lat: "52.5",
+        lon: "13.4",
+        address: { city: "Berlin", country_code: "de", postcode: "10115" },
+        osm_type: "node",
+        osm_id: 1,
+        type: "company",
+      },
+    ]),
+  );
+  const r = await suggestPlaces({ name: "Beispiel AG", city: "Berlin" });
+  assert.equal(r.provider, "nominatim_fallback");
+  assert.equal(r.candidates[0].source, "nominatim");
+});
+
+test("ocds skips bad releases", () => {
+  const rows = ocds({
+    releases: [
+      { ocid: "o1", id: "1", date: "2026-01-01" },
+      { ocid: 1, bad: true },
+      { ocid: "o2", id: "2", date: "2026-01-02", tender: { title: "OK" } },
+    ],
+  });
+  assert.equal(rows.length, 2);
+});
+
+test("german validates day and maps HTTP errors", async (t) => {
+  await assert.rejects(() => german("01-01-2026"), (e: unknown) => {
+    assert.ok(e instanceof SourceError);
+    assert.equal(e.code, "invalid_day");
+    return true;
+  });
+  t.mock.method(globalThis, "fetch", async () => new Response("nope", { status: 503 }));
+  await assert.rejects(() => german("2026-01-01"), (e: unknown) => {
+    assert.ok(e instanceof SourceError);
+    assert.match(e.code, /de_http_503/);
+    return true;
+  });
+});
+
+test("german parses JSON notice export", async (t) => {
+  const payload = {
+    releases: [{ ocid: "de-1", id: "1", date: "2026-01-01", tender: { title: "Tiefbau" } }],
+  };
+  t.mock.method(globalThis, "fetch", async () =>
+    new Response(JSON.stringify(payload), { status: 200 }),
+  );
+  const rows = await german("2026-01-01");
+  assert.equal(rows[0].ocid, "de-1");
+});
+
+test("ted validates and surfaces bad query", async (t) => {
+  await assert.rejects(() => ted("x"), (e: unknown) => e instanceof SourceError);
+  t.mock.method(globalThis, "fetch", async () => new Response("bad", { status: 400 }));
+  await assert.rejects(() => ted("CY=DE"), (e: unknown) => {
+    assert.ok(e instanceof SourceError);
+    assert.equal(e.code, "ted_bad_query");
+    assert.equal(e.statusCode, 422);
+    return true;
+  });
+});
+
+test("ted returns notices array", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ notices: [{ "publication-number": "1" }] }),
+  );
+  const notices = await ted("CY=DE");
+  assert.equal(notices.length, 1);
+});
+
+test("expanded DE signal rules remain hypotheses", async () => {
+  const data = await research(
+    company.parse({
+      external_id: "sig-1",
+      company_name: "Signal GmbH",
+      website: "https://signal.example",
+      profile: "basic",
+    }),
+    async () =>
+      "<body>Wir sind Gerüstbau und Facility-Management. Offene Stellen in Berlin. Ausschreibung gewonnen.</body>",
+  );
+  assert.ok(data.segments.includes("Gerüstbau") || data.segments.includes("Facility"));
+  assert.ok(data.opportunities.every((o) => o.status === "hypothesis"));
+  assert.ok(data.signals.some((s) => s.kind === "hiring" || s.kind === "tender"));
+});

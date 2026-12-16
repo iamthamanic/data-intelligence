@@ -30,6 +30,19 @@ services:
       WEBHOOK_URL: ${WEBHOOK_URL:-}
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
       DE_ACCEPT: ${DE_ACCEPT:-}
+      CRAWL4AI_URL: ${CRAWL4AI_URL:-}
+      CRAWL4AI_TOKEN: ${CRAWL4AI_TOKEN:-}
+      CRAWL4AI_MODE: ${CRAWL4AI_MODE:-fallback}
+      CRAWL4AI_TIMEOUT_MS: ${CRAWL4AI_TIMEOUT_MS:-45000}
+      CHANGEDETECTION_URL: ${CHANGEDETECTION_URL:-}
+      CHANGEDETECTION_API_KEY: ${CHANGEDETECTION_API_KEY:-}
+      OVERTURE_URL: ${OVERTURE_URL:-}
+      OVERTURE_RPM: ${OVERTURE_RPM:-20}
+      GLEIF_RPM: ${GLEIF_RPM:-30}
+      NOMINATIM_URL: ${NOMINATIM_URL:-}
+      NOMINATIM_UA: ${NOMINATIM_UA:-}
+      NOMINATIM_RPM: ${NOMINATIM_RPM:-60}
+      NOMINATIM_DISABLE: ${NOMINATIM_DISABLE:-}
     depends_on:
       db:
         condition: service_healthy
@@ -47,5 +60,26 @@ services:
       start_period: 15s
     restart: unless-stopped
     init: true
+  # Optional: JS rendering. Enable with: docker compose --profile crawl4ai up -d
+  crawl4ai:
+    profiles: ["crawl4ai"]
+    image: unclecode/crawl4ai:latest
+    environment:
+      CRAWL4AI_API_TOKEN: ${CRAWL4AI_TOKEN:-}
+    ports:
+      - "${CRAWL4AI_PUBLISH_HOST:-127.0.0.1}:${CRAWL4AI_PUBLISH_PORT:-11235}:11235"
+    restart: unless-stopped
+  # Optional: richer change watches. Enable with: docker compose --profile changedetection up -d
+  changedetection:
+    profiles: ["changedetection"]
+    image: dgtlmoon/changedetection.io:latest
+    environment:
+      PLAYWRIGHT_DRIVER_URL: ""
+    volumes:
+      - changedetection-data:/datastore
+    ports:
+      - "${CHANGEDETECTION_PUBLISH_HOST:-127.0.0.1}:${CHANGEDETECTION_PUBLISH_PORT:-5000}:5000"
+    restart: unless-stopped
 volumes:
   data:
+  changedetection-data:

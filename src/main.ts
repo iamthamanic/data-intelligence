@@ -15,7 +15,12 @@ import {
   research,
   type Company,
 } from "./research.ts";
-import { search, ted, ocds, german } from "./sources.ts";
+import { search, ted, ocds, german, SourceError } from "./sources.ts";
+import {
+  changeDetectionConfigured,
+  detectChange,
+} from "./changedetection.ts";
+import { suggestLei, suggestPlaces } from "./match.ts";
 
 function hash(s: string) {
   return createHash("sha256").update(s).digest();
@@ -105,8 +110,16 @@ export async function build(read = readPage) {
             "select digest,result from di.jobs where request=$1::jsonb and state='completed' order by created desc limit 1",
             [input],
           );
-          const changed = prev ? prev.digest !== digest : null;
-          let analysis = changed === false ? prev.result.analysis : null;
+          let changed: boolean | null = prev ? prev.digest !== digest : null;
+          let change_detail = null;
+          if (changeDetectionConfigured()) {
+            change_detail = await detectChange(input.website, digest);
+            if (change_detail.changed != null) changed = change_detail.changed;
+            if (change_detail.error)
+              result.failed.push("changedetection:" + change_detail.error);
+          }
+          let analysis =
+            changed === false && prev ? prev.result.analysis : null;
           if (input.ai_enabled && !analysis) {
             const client = await pool.connect();
             let reserved = false;
@@ -147,7 +160,13 @@ export async function build(read = readPage) {
             `with done as (update di.jobs set state='completed',result=$2,digest=$3 where id=$1 returning id) select graphile_worker.add_job('notify',json_build_object('id',id,'state','completed'),max_attempts:=5) from done where $4::boolean`,
             [
               id,
-              { ...result, changed, analysis, checked_at: new Date() },
+              {
+                ...result,
+                changed,
+                change_detail,
+                analysis,
+                checked_at: new Date(),
+              },
               digest,
               Boolean(WEBHOOK_URL),
             ],
@@ -200,6 +219,12 @@ export async function build(read = readPage) {
       return reply.code(401).send({ error: "unauthorized" });
   });
   app.setErrorHandler((err: any, req, reply) => {
+    if (err instanceof SourceError) {
+      return reply.code(err.statusCode).send({
+        error: err.code,
+        message: err.message,
+      });
+    }
     const code = err instanceof z.ZodError ? 422 : err.statusCode || 500;
     reply.code(code).send({
       error:
@@ -210,6 +235,7 @@ export async function build(read = readPage) {
             : code >= 500
               ? "processing_failed"
               : "invalid_request",
+      message: typeof err?.message === "string" ? err.message : undefined,
       details: err instanceof z.ZodError ? err.issues : undefined,
     });
   });
@@ -352,15 +378,81 @@ export async function build(read = readPage) {
   }
   post(
     "tenders/import",
-    z.object({ releases: z.array(z.unknown()) }),
-    async (x) => persist(ocds(x)),
+    z
+      .object({
+        releases: z.array(z.unknown()).max(5000),
+      })
+      .strict(),
+    async (x) => {
+      if (JSON.stringify(x).length > 1_500_000)
+        throw Object.assign(Error("import payload too large"), {
+          statusCode: 413,
+        });
+      return persist(ocds(x));
+    },
   );
-  post("tenders/de", z.object({ day: z.iso.date() }), async (x) =>
-    persist(await german(x.day)),
+  post(
+    "tenders/de",
+    z.object({ day: z.iso.date() }).strict(),
+    async (x) => persist(await german(x.day)),
   );
-  const query = z.object({ query: z.string().min(2).max(500) });
+  const query = z.object({ query: z.string().min(2).max(500) }).strict();
   post("tenders/ted", query, (x) => ted(x.query));
   post("discoveries", query, (x) => search(x.query));
+  const matchCacheGet = async (kind: string, key: string) => {
+    await db("delete from di.match_cache where created < now() - interval '7 days'");
+    const [row] = await db(
+      "select payload from di.match_cache where kind=$1 and query_key=$2",
+      [kind, key],
+    );
+    return row?.payload ?? null;
+  };
+  const matchCacheSet = async (kind: string, key: string, payload: unknown) => {
+    await db(
+      "insert into di.match_cache(kind,query_key,payload) values($1,$2,$3) on conflict(kind,query_key) do update set payload=excluded.payload, created=now()",
+      [kind, key, payload],
+    );
+  };
+  post(
+    "match/lei",
+    z
+      .object({
+        name: z.string().trim().min(2).max(200),
+        country: z.string().trim().min(2).max(2).default("DE"),
+        city: z.string().trim().min(1).max(100).optional(),
+        limit: z.number().int().min(1).max(10).optional(),
+      })
+      .strict(),
+    (x) =>
+      suggestLei(
+        { name: x.name, country: x.country, city: x.city },
+        { get: matchCacheGet, set: matchCacheSet, limit: x.limit },
+      ),
+  );
+  post(
+    "match/places",
+    z
+      .object({
+        name: z.string().trim().min(2).max(200),
+        address: z.string().trim().min(1).max(300).optional(),
+        city: z.string().trim().min(1).max(100).optional(),
+        country: z.string().trim().min(2).max(2).default("DE"),
+        website: z.string().url().max(512).optional(),
+        limit: z.number().int().min(1).max(10).optional(),
+      })
+      .strict(),
+    (x) =>
+      suggestPlaces(
+        {
+          name: x.name,
+          address: x.address,
+          city: x.city,
+          country: x.country,
+          website: x.website,
+        },
+        { get: matchCacheGet, set: matchCacheSet, limit: x.limit },
+      ),
+  );
   app.get<{ Querystring: { q?: string } }>("/v1/tenders", async (req) =>
     db(
       "select * from di.tenders where payload::text ilike $1 order by payload->>'date' desc limit 100",

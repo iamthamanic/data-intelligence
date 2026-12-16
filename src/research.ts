@@ -5,6 +5,12 @@ import { isIP } from "node:net";
 import ip from "ipaddr.js";
 import { z } from "zod";
 import { XMLParser } from "fast-xml-parser";
+import {
+  crawl4aiConfigured,
+  crawl4aiMode,
+  crawlRendered,
+  staticInsufficient,
+} from "./crawl4ai.ts";
 
 export function allowed(url: URL) {
   return (
@@ -36,7 +42,7 @@ export type Company = z.infer<typeof company>;
 export function publicIP(address: string) {
   return ip.process(address).range() === "unicast";
 }
-export async function readPage(url: URL, redirects = 0): Promise<string> {
+export async function readPageStatic(url: URL, redirects = 0): Promise<string> {
   if (!allowed(url)) throw Error("invalid URL");
   const ips = await lookup(url.hostname, { all: true });
   if (!ips.length || ips.some((i) => !publicIP(i.address)))
@@ -69,7 +75,7 @@ export async function readPage(url: URL, redirects = 0): Promise<string> {
       )
         throw Error("different domain");
       url.href = target.href;
-      return readPage(url, redirects + 1);
+      return readPageStatic(url, redirects + 1);
     }
     if (r.statusCode !== 200) throw Error("source unavailable");
     const parts: Buffer[] = [];
@@ -83,6 +89,42 @@ export async function readPage(url: URL, redirects = 0): Promise<string> {
   } finally {
     await agent.destroy();
   }
+}
+
+/**
+ * Page reader with optional Crawl4AI enrichment.
+ * Mode `always`: try Crawl4AI first, fall back to static.
+ * Mode `fallback` (default): static first; Crawl4AI only when HTML looks insufficient.
+ * When Crawl4AI fails, static HTML is kept and `failed` gets `crawl4ai:<url>` if provided.
+ */
+export async function readPage(
+  url: URL,
+  redirects = 0,
+  failed?: string[],
+): Promise<string> {
+  const href = url.href;
+  if (crawl4aiConfigured() && crawl4aiMode() === "always") {
+    try {
+      return await crawlRendered(href);
+    } catch {
+      failed?.push("crawl4ai:" + href);
+      return readPageStatic(url, redirects);
+    }
+  }
+  const html = await readPageStatic(url, redirects);
+  if (
+    crawl4aiConfigured() &&
+    crawl4aiMode() === "fallback" &&
+    staticInsufficient(html)
+  ) {
+    try {
+      return await crawlRendered(href);
+    } catch {
+      failed?.push("crawl4ai:" + href);
+      return html;
+    }
+  }
+  return html;
 }
 export function parse(html: string, url: URL) {
   const $ = load(html);
@@ -197,14 +239,34 @@ export async function classify(text: string) {
   };
 }
 const rules = [
-  ["Tiefbau", "Verkehrssicherung", /tiefbau|leitungsbau|straßenbau/i],
-  ["Umzug", "Halteverbotszone", /umz[uü]g|möbelspedition/i],
-  ["Planung", "Verkehrszeichenplan", /verkehrsplanung|bauplanung/i],
+  ["Tiefbau", "Verkehrssicherung", /tiefbau|leitungsbau|straßenbau|kanalbau/i],
+  ["Umzug", "Halteverbotszone", /umz[uü]g|möbelspedition|entr[uü]mpelung/i],
+  ["Planung", "Verkehrszeichenplan", /verkehrsplanung|bauplanung|verkehrszeichenplan/i],
+  ["Hochbau", "Baustellenabsicherung", /hochbau|schl[uü]sselfertig|rohbau/i],
+  ["Gerüstbau", "Halteverbotszone", /ger[uü]stbau|fassadengerüst/i],
+  ["Event", "Temporäre Verkehrszeichen", /veranstaltung|stadtfest|marathon|filmaufnahme/i],
+  ["Facility", "Zufahrtsmanagement", /facility[\s-]?management|geb[aä]udedienst/i],
+  ["Logistik", "Ladezone", /spedition|logistik|fuhrpark|last-mile/i],
+  ["Energie", "Baustellenverkehr", /stadtwerke|netzausbau|glasfaser|fernw[aä]rme/i],
+  ["Öffentlich", "Ausschreibungsbegleitung", /vergabeverfahren|öffentliche?\s+auftrag|rahmenvertrag/i],
 ] as const;
-export async function research(input: Company, read = readPage) {
-  const root = new URL(input.website);
-  const pages = [parse(await read(root), root)];
+
+export async function research(
+  input: Company,
+  read?: (url: URL) => Promise<string>,
+) {
   const failed: string[] = [];
+  const load =
+    read ?? ((url: URL) => readPage(url, 0, failed));
+  const root = new URL(input.website);
+  let homeHtml: string;
+  try {
+    homeHtml = await load(root);
+  } catch {
+    failed.push(root.href);
+    throw Error("home_unavailable");
+  }
+  const pages = [parse(homeHtml, root)];
   const urls = pages[0].links
     .filter(
       (l) =>
@@ -215,14 +277,14 @@ export async function research(input: Company, read = readPage) {
   for (const l of urls) {
     try {
       const u = new URL(l);
-      pages.push(parse(await read(u), u));
+      pages.push(parse(await load(u), u));
     } catch {
       failed.push(l);
     }
   }
   if (input.feed) {
     try {
-      const xml = await read(new URL(input.feed));
+      const xml = await load(new URL(input.feed));
       if (/<!DOCTYPE/i.test(xml)) throw Error();
       const doc = new XMLParser({ processEntities: false }).parse(xml);
       const entries = doc.rss?.channel?.item ?? doc.feed?.entry;
@@ -263,10 +325,15 @@ export async function research(input: Company, read = readPage) {
       }
     }
     for (const [kind, pattern] of Object.entries({
-      project: /zuschlag|neues (?:bau)?projekt|baubeginn/i,
-      expansion: /neue[rn]? (?:standort|niederlassung)|eröffnung/i,
-      hiring: /wir suchen|stellenangebot/i,
-      price: /preisanpassung|preiserhöhung/i,
+      project: /zuschlag|neues (?:bau)?projekt|baubeginn|bauträger/i,
+      expansion:
+        /neue[rn]? (?:standort|niederlassung)|eröffnung|filialeröffnung/i,
+      hiring: /wir suchen|stellenangebot|jetzt bewerben|offene stellen/i,
+      price: /preisanpassung|preiserhöhung|preisupdate/i,
+      tender: /ausschreibung|vergabeverfahren|teilnahmewettbewerb/i,
+      funding: /fördermittel|efre|kfw[\s-]?kredit|subvention/i,
+      partnership: /kooperation|partnerschaft|rahmenvertrag abgeschlossen/i,
+      fleet: /fuhrparkerweiterung|neue (?:fahrzeuge|lkw|transporter)/i,
     })) {
       const m = p.text.match(pattern);
       if (m)

@@ -1,21 +1,29 @@
-# Roadmap (post–Phase 1)
+# Roadmap
 
-Items from the v0.1 README *Ausbaustufen*. Not in scope for Phase 1.
+## Phase 1 — done
 
-## Phase 2
+Appliance REST API, Graphile Worker enrichments, static HTML research, optional AI + SearXNG, monitors/webhooks, OCDS import.
 
-| Item | Intent |
-|---|---|
-| **Crawl4AI** | JS-rendered pages beyond static UTF-8 HTML |
-| **ChangeDetection.io** | Richer change tracking than digest compare |
-| **GLEIF** | Legal-entity matching / LEI alignment |
-| **Overture** | Broader firm / place matching |
-| **DE / TED tenders** | Move experimental `POST /v1/tenders/de` and `POST /v1/tenders/ted` toward production-grade import and validation |
-| **Real German signal evaluation** | Stronger evaluation of live DE market signals |
+## Phase 2 — implemented (optional services)
 
-These services are **not** bundled. Current stack: own HTTPS fetches, content digest compare, Graphile Worker.
+| Item | Status | How to enable |
+|---|---|---|
+| **Crawl4AI** | Done | Set `CRAWL4AI_URL`. Compose: `docker compose --profile crawl4ai up -d` then point URL at `http://crawl4ai:11235` (from `api`) or `http://127.0.0.1:11235`. Mode `CRAWL4AI_MODE=fallback\|always`. Static fetch remains default; failures recorded as `crawl4ai:<url>`. |
+| **ChangeDetection.io** | Done | Set `CHANGEDETECTION_URL` (+ `CHANGEDETECTION_API_KEY`). Compose: `--profile changedetection`. Enrichment result may include `change_detail`; digests still used when CD is off. |
+| **GLEIF** | Done | `POST /v1/match/lei` — public GLEIF JSON:API, Postgres cache 7d, `GLEIF_RPM`. |
+| **Overture / places** | Done | `POST /v1/match/places` — `OVERTURE_URL` search API if self-hosted; else Nominatim fallback (`NOMINATIM_*`). |
+| **DE / TED tenders** | Hardened | `POST /v1/tenders/de` and `/ted` return structured `error` + `message`; import size limits; bad OCDS rows skipped. |
+| **DE signals** | Expanded | Additional B2B segments/signals in `src/research.ts`; opportunities stay `hypothesis`. |
 
-## Later product tests
+Default `docker compose up` stays light (profiles off). Env reference: [`.env.example`](../.env.example), [SETUP.md](SETUP.md).
 
-- **Business Ultra** as first external test client against the **generic** REST API (no product-specific connector in-repo until that pilot).
-- Ops hardening already called out for pilot: backups, retention, monitoring, key rotation, egress firewall — before real customer data.
+## Phase 3 — Business Ultra pilot
+
+- Contract + sample client: [BUSINESS_ULTRA.md](BUSINESS_ULTRA.md), `examples/business-ultra-client.ts`.
+- Wire into Business Ultra `apps/api` with `DI_BASE_URL` + `DI_API_KEY` (server-side only).
+- Public URL only behind TLS proxy; local pilot: `http://127.0.0.1:<API_PUBLISH_PORT>`.
+
+## Later / ops
+
+- Backups, retention, monitoring, key rotation, egress firewall before real customer data.
+- No multi-tenant SaaS rewrite, no Next.js rewrite, no Stripe in this appliance.

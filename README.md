@@ -123,8 +123,10 @@ Monitors und Webhooks: siehe Abschnitte oben. Kurzüberblick:
 | GET /revenue | Letzte 30 Tage gegen vorherige 30 Tage. `review_decline` bei über 50 Prozent Rückgang. Maximal 500 Firmen. |
 | POST /tenders/import | OCDS-Paket mit `releases`. Dubletten anhand `ocid` und `id`. Ungültige Einzelmeldungen werden übersprungen. |
 | GET /tenders?q=Tiefbau | Bis zu 100 lokale Vergaben. |
-| POST /tenders/de | Experimenteller deutscher Tagesimport mit `{"day":"2026-12-01"}`. `DE_ACCEPT` für den OCDS-Medientyp anpassbar. Live-Format noch zu prüfen. |
-| POST /tenders/ted | Experimentelle direkte TED-Suche mit `{"query":"CY=DE"}`. Kein lokaler Import. |
+| POST /tenders/de | Deutscher Tagesimport mit `{"day":"2026-12-01"}`. Strukturierte Fehler (`error`/`message`). `DE_ACCEPT` optional. |
+| POST /tenders/ted | TED-Suche mit `{"query":"CY=DE"}`. Validierung und klare HTTP-Fehler. Kein lokaler Import. |
+| POST /match/lei | GLEIF-LEI-Vorschläge aus Name (+ Land/Stadt). Öffentliche API, Cache 7 Tage. |
+| POST /match/places | Orts-/Firmenkandidaten: Overture (`OVERTURE_URL`) oder Nominatim-Fallback. |
 | POST /discoveries | `{"query":"Tiefbau Berlin"}`. Erfordert eigene SearXNG-Instanz mit aktiviertem JSON und `SEARCH_URL`. Gibt unbestätigte Kandidaten zurück. |
 | GET /usage | Reservierte Aufrufe und gemeldete Tokens für den laufenden DB-Kalendermonat. |
 
@@ -147,6 +149,22 @@ Nur eine isolierte leere Testdatenbank verwenden. Der Integrationstest legt Tabe
 
 Vor dem Pilotbetrieb Compose mit PostgreSQL 17, externe Quellen, Berechtigungen, Egress-Firewall und Webhooks prüfen. Die lokale API hat einen gemeinsamen Schlüssel und keine Mandantentrennung. Aufträge und Ergebnisse bleiben gespeichert. Löschfristen, Backups, Überwachung und Schlüsselrotation vor der Verarbeitung echter Kundendaten einrichten. Kein Lasttest für große Bestände. Das UI ist eine einfache Betriebsansicht.
 
-Phase-2-Ausbaustufen (Crawl4AI, ChangeDetection.io, GLEIF, Overture, DE/TED-Härtung): [docs/ROADMAP.md](docs/ROADMAP.md). Diese Dienste sind nicht mitgeliefert. Die aktuelle Version nutzt eigene HTTP-Abrufe, Inhaltsvergleich und Graphile Worker.
+### Optionale Phase-2-Dienste
+
+Standard-Compose bleibt schlank. Profile nur bei Bedarf:
+
+```bash
+# JS-Rendering
+docker compose --profile crawl4ai up -d
+# in .env: CRAWL4AI_URL=http://crawl4ai:11235  (oder http://127.0.0.1:11235)
+
+# ChangeDetection.io
+docker compose --profile changedetection up -d
+# in .env: CHANGEDETECTION_URL=http://changedetection:5000  (+ CHANGEDETECTION_API_KEY)
+```
+
+GLEIF braucht keine Extra-Container. Overture Places: eigene Search-API unter `OVERTURE_URL`, sonst Nominatim-Fallback. Details: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/SETUP.md](docs/SETUP.md), [.env.example](.env.example).
+
+Business Ultra als erster Client: [docs/BUSINESS_ULTRA.md](docs/BUSINESS_ULTRA.md), Beispiel `examples/business-ultra-client.ts`.
 
 Apache-2.0 für den Projektcode. Abhängigkeiten und fremde Daten unterliegen ihren eigenen Lizenzen.

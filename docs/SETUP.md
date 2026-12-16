@@ -71,6 +71,27 @@ curl -sS "$BASE/v1/jobs/<job-uuid>" -H "Authorization: Bearer $API_KEY"
 
 Set `WEBHOOK_URL` (HTTPS) and `WEBHOOK_SECRET` (≥32 chars). On completion the API POSTs `{"id","state"}` with `X-DI-Timestamp` and `X-DI-Signature` (hex HMAC-SHA256 of `timestamp + "." + rawBody`). Verify, then `GET /v1/jobs/{id}`. Failed research jobs are not webhooked — poll instead.
 
+## 7. Optional profiles (Phase 2)
+
+Default `docker compose up` does **not** start Crawl4AI or ChangeDetection.
+
+```bash
+# Crawl4AI (JS rendering) — then set CRAWL4AI_URL in .env and recreate api
+docker compose --profile crawl4ai up -d
+# From the api container network: CRAWL4AI_URL=http://crawl4ai:11235
+# From the host / bare Node:     CRAWL4AI_URL=http://127.0.0.1:11235
+# CRAWL4AI_MODE=fallback|always   CRAWL4AI_TOKEN=… if the image requires JWT
+
+# ChangeDetection.io — then set CHANGEDETECTION_URL (+ API key) and recreate api
+docker compose --profile changedetection up -d
+# CHANGEDETECTION_URL=http://changedetection:5000
+# CHANGEDETECTION_API_KEY=<from CD settings>
+```
+
+Matching endpoints need no compose profile: `POST /v1/match/lei` (GLEIF public) and `POST /v1/match/places` (`OVERTURE_URL` or Nominatim). See [.env.example](../.env.example).
+
+Business Ultra wiring: [BUSINESS_ULTRA.md](BUSINESS_ULTRA.md).
+
 ## Verify locally
 
 ```bash
