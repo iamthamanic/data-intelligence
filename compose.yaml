@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      POSTGRES_DB: intelligence
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U postgres -d intelligence"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgres://postgres:${DB_PASSWORD}@db:5432/intelligence}
+      API_KEY: ${API_KEY:?Set API_KEY}
+      SEARCH_URL: ${SEARCH_URL:-}
+      AI_URL: ${AI_URL:-}
+      AI_KEY: ${AI_KEY:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_MONTHLY_CALLS: ${AI_MONTHLY_CALLS:-0}
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+      DE_ACCEPT: ${DE_ACCEPT:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+volumes:
+  data:

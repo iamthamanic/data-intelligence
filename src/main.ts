@@ -1,0 +1,380 @@
+import Fastify from "fastify";
+import swagger from "@fastify/swagger";
+import ui from "@fastify/swagger-ui";
+import limit from "@fastify/rate-limit";
+import pg from "pg";
+import { run } from "graphile-worker";
+import { z } from "zod";
+import { readFile } from "node:fs/promises";
+import { createHmac, createHash, timingSafeEqual } from "node:crypto";
+import { pathToFileURL } from "node:url";
+import {
+  classify,
+  company,
+  readPage,
+  research,
+  type Company,
+} from "./research.ts";
+import { search, ted, ocds, german } from "./sources.ts";
+
+function hash(s: string) {
+  return createHash("sha256").update(s).digest();
+}
+const jobSQL = `with inserted as (
+ insert into di.jobs(request,idem) values($1,$2) on conflict(idem) do nothing returning id)
+ select id,graphile_worker.add_job('enrich',json_build_object('id',id),max_attempts:=3) from inserted`;
+export async function build(read = readPage) {
+  const { API_KEY, DATABASE_URL } = process.env;
+  if (!API_KEY || API_KEY.length < 32 || !DATABASE_URL)
+    throw Error("Missing API_KEY (32+) or DATABASE_URL");
+  const { WEBHOOK_URL, WEBHOOK_SECRET } = process.env;
+  if (
+    WEBHOOK_URL &&
+    (!WEBHOOK_URL.startsWith("https://") ||
+      !WEBHOOK_SECRET ||
+      WEBHOOK_SECRET.length < 32)
+  )
+    throw Error("Webhook configuration");
+  const cap = z.coerce
+    .number()
+    .int()
+    .nonnegative()
+    .parse(process.env.AI_MONTHLY_CALLS || 0);
+  const pool = new pg.Pool({ connectionString: DATABASE_URL });
+  pool.on("error", () => console.error("Database connection lost"));
+  const db = async (sql: string, args: unknown[] = []) =>
+    (await pool.query(sql, args)).rows;
+  await pool.query(
+    await readFile(new URL("../schema.sql", import.meta.url), "utf8"),
+  );
+  async function enqueue(input: Company, key?: string) {
+    const [row] = await db(jobSQL, [input, key]);
+    if (row) return row.id;
+    const [saved] = await db(
+      "select id from di.jobs where idem=$1 and request=$2::jsonb",
+      [key, input],
+    );
+    if (!saved) throw Object.assign(Error(), { statusCode: 409 });
+    return saved.id;
+  }
+  const runner = await run({
+    pgPool: pool,
+    concurrency: 3,
+    noHandleSignals: true,
+    crontab: "0 5 * * * monitor",
+    taskList: {
+      notify: async (payload) => {
+        if (!WEBHOOK_URL || !WEBHOOK_SECRET) throw Error("missing webhook");
+        const body = JSON.stringify(payload);
+        const timestamp = String(Date.now());
+        const sig = createHmac("sha256", WEBHOOK_SECRET)
+          .update(timestamp + "." + body)
+          .digest("hex");
+        const r = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          redirect: "error",
+          headers: {
+            "content-type": "application/json",
+            "x-di-timestamp": timestamp,
+            "x-di-signature": sig,
+          },
+          body,
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!r.ok) throw Error("delivery failed");
+      },
+      monitor: async () => {
+        for (const r of await db("select * from di.monitors"))
+          await enqueue(
+            r.request,
+            "daily:" + r.id + ":" + new Date().toISOString().slice(0, 10),
+          );
+      },
+      enrich: async (payload, h) => {
+        const { id } = z.object({ id: z.uuid() }).parse(payload);
+        const [job] = await db(
+          "update di.jobs set state='running' where id=$1 and state!='completed' returning request",
+          [id],
+        );
+        if (!job) return;
+        try {
+          const input = company.parse(job.request);
+          const { pages, ...result } = await research(input, read);
+          const digest = hash(JSON.stringify(pages)).toString("hex");
+          const [prev] = await db(
+            "select digest,result from di.jobs where request=$1::jsonb and state='completed' order by created desc limit 1",
+            [input],
+          );
+          const changed = prev ? prev.digest !== digest : null;
+          let analysis = changed === false ? prev.result.analysis : null;
+          if (input.ai_enabled && !analysis) {
+            const client = await pool.connect();
+            let reserved = false;
+            try {
+              await client.query("begin");
+              await client.query("select pg_advisory_xact_lock(735126)");
+              reserved =
+                (
+                  await client.query(
+                    "insert into di.costs(id) select $1 where (select count(*) from di.costs where created>=date_trunc('month',now()))<$2 on conflict do nothing returning id",
+                    [id, cap],
+                  )
+                ).rowCount === 1;
+              await client.query("commit");
+            } catch (e) {
+              await client.query("rollback");
+              throw e;
+            } finally {
+              client.release();
+            }
+            if (reserved) {
+              try {
+                const text = pages[0].text
+                  .slice(0, 6000)
+                  .replace(/[\w.+-]+@[\w.-]+/g, "[mail]")
+                  .replace(/\+?\d[\d ()/-]{7,}/g, "[nr]");
+                analysis = await classify(text);
+                await db("update di.costs set tokens=$2 where id=$1", [
+                  id,
+                  analysis.tokens,
+                ]);
+              } catch {
+                result.failed.push("ai_unavailable");
+              }
+            } else result.failed.push("ai_limit");
+          }
+          await db(
+            `with done as (update di.jobs set state='completed',result=$2,digest=$3 where id=$1 returning id) select graphile_worker.add_job('notify',json_build_object('id',id,'state','completed'),max_attempts:=5) from done where $4::boolean`,
+            [
+              id,
+              { ...result, changed, analysis, checked_at: new Date() },
+              digest,
+              Boolean(WEBHOOK_URL),
+            ],
+          );
+        } catch {
+          const retry = h.job.attempts < h.job.max_attempts;
+          await db("update di.jobs set state=$2 where id=$1", [
+            id,
+            retry ? "retrying" : "failed",
+          ]);
+          if (retry) throw Error("research failed");
+        }
+      },
+    },
+  });
+  const app = Fastify({ bodyLimit: 2000000 });
+  app.addHook("onClose", async () => {
+    await runner.stop();
+    await pool.end();
+  });
+  await app.register(limit, { max: 120, timeWindow: "1 minute" });
+  await app.register(swagger, {
+    openapi: {
+      info: { title: "Data Intelligence", version: "0.1.0" },
+      components: {
+        securitySchemes: { token: { type: "http", scheme: "bearer" } },
+      },
+      security: [{ token: [] }],
+    },
+  });
+  await app.register(ui, { routePrefix: "/docs" });
+  app.get("/", async (_, reply) =>
+    reply
+      .type("text/html")
+      .send(await readFile(new URL("admin.html", import.meta.url))),
+  );
+  app.addHook("onRequest", async (req, reply) => {
+    if (
+      req.url === "/" ||
+      req.url === "/health" ||
+      req.url.startsWith("/docs/")
+    )
+      return;
+    if (
+      !timingSafeEqual(
+        hash(req.headers.authorization || ""),
+        hash("Bearer " + API_KEY),
+      )
+    )
+      return reply.code(401).send({ error: "unauthorized" });
+  });
+  app.setErrorHandler((err: any, req, reply) => {
+    const code = err instanceof z.ZodError ? 422 : err.statusCode || 500;
+    reply.code(code).send({
+      error:
+        code === 409
+          ? "idempotency_conflict"
+          : code === 429
+            ? "rate_limit"
+            : code >= 500
+              ? "processing_failed"
+              : "invalid_request",
+      details: err instanceof z.ZodError ? err.issues : undefined,
+    });
+  });
+  app.get("/health", async () => {
+    await db("select 1");
+    return { ok: true };
+  });
+  function post<T extends z.ZodType>(
+    path: string,
+    schema: T,
+    action: (data: z.output<T>, key?: string) => Promise<unknown>,
+    status = 200,
+  ) {
+    app.post(
+      "/v1/" + path,
+      {
+        schema: {
+          body: z.toJSONSchema(schema, {
+            io: "input",
+            target: "openapi-3.0",
+            unrepresentable: "any",
+          }),
+        },
+        validatorCompiler: () => () => true,
+      },
+      async (req, reply) => {
+        const key = z
+          .string()
+          .min(1)
+          .max(160)
+          .optional()
+          .parse(req.headers["idempotency-key"]);
+        const data = await action(
+          schema.parse(req.body),
+          key ? "erp:" + key : undefined,
+        );
+        return reply.code(status).send(data);
+      },
+    );
+  }
+  post(
+    "enrichments",
+    company,
+    async (c, k) => ({ id: await enqueue(c, k) }),
+    202,
+  );
+  post(
+    "batch-enrichments",
+    z.array(company).min(1).max(100),
+    async (items, k) => {
+      const ids = [];
+      for (const [i, item] of items.entries())
+        ids.push(await enqueue(item, k ? k + ":item:" + i : undefined));
+      return { ids };
+    },
+    202,
+  );
+  post("monitors", company, async (c) => {
+    await db(
+      "insert into di.monitors values($1,$2) on conflict(id) do update set request=excluded.request",
+      [c.external_id, c],
+    );
+    return { daily_utc: "05:00" };
+  });
+  app.delete<{ Params: { id: string } }>("/v1/monitors/:id", async (req) =>
+    db("delete from di.monitors where id=$1 returning id", [req.params.id]),
+  );
+  app.get<{ Params: { id: string } }>(
+    "/v1/jobs/:id",
+    async (req, rep) =>
+      (
+        await db("select * from di.jobs where id=$1", [
+          z.uuid().parse(req.params.id),
+        ])
+      )[0] ?? rep.code(404).send({ error: "missing" }),
+  );
+  app.get<{ Params: { id: string } }>(
+    "/v1/companies/:id",
+    async (req, rep) =>
+      (
+        await db(
+          "select * from di.jobs where request->>'external_id'=$1 and state='completed' order by created desc limit 1",
+          [req.params.id],
+        )
+      )[0] ?? rep.code(404).send({ error: "missing" }),
+  );
+  const latest = `with latest as (select distinct on(request->>'external_id') request->>'external_id' as company,request,result,created from di.jobs where state='completed' order by request->>'external_id',created desc) `;
+  for (const key of ["signals", "segments", "opportunities", "competitors"]) {
+    app.get<{ Querystring: { offset?: string } }>("/v1/" + key, async (req) =>
+      db(
+        latest +
+          (key === "competitors"
+            ? "select * from latest where request->>'competitor'='true'"
+            : `select company,created,result->'${key}' as items from latest where jsonb_array_length(result->'${key}')>0`) +
+          " order by created desc, company limit 100 offset $1",
+        [
+          z.coerce
+            .number()
+            .int()
+            .nonnegative()
+            .parse(req.query.offset || 0),
+        ],
+      ),
+    );
+  }
+  app.get("/v1/usage", async () => ({
+    limit: cap,
+    ...(
+      await db(
+        "select count(*) as reserved_calls,coalesce(sum(tokens),0) as reported_tokens from di.costs where created>=date_trunc('month',now())",
+      )
+    )[0],
+  }));
+  post(
+    "events",
+    z.object({
+      event_id: z.string().min(1),
+      external_id: company.shape.external_id,
+      day: z.iso.date(),
+      service: z.string().min(1),
+      cents: z.int().nonnegative(),
+    }),
+    async (e) =>
+      db(
+        "insert into di.events values($1,$2,$3,$4,$5) on conflict do nothing returning id",
+        [e.event_id, e.external_id, e.day, e.service, e.cents],
+      ),
+  );
+  app.get("/v1/revenue", async () =>
+    db(
+      `with totals as (select company,array_agg(distinct service) services,coalesce(sum(cents) filter(where happened>current_date-30),0) recent,coalesce(sum(cents) filter(where happened<=current_date-30),0) prior from di.events where happened>current_date-60 and happened<=current_date group by company) select *,prior>0 and recent*2<prior as review_decline from totals order by prior desc limit 500`,
+    ),
+  );
+  async function persist(rows: ReturnType<typeof ocds>) {
+    const result = await db(
+      "insert into di.tenders select distinct on (x->>'ocid', x->>'id') concat(x->>'ocid','/',x->>'id'),x from jsonb_array_elements($1::jsonb) x on conflict do nothing returning id",
+      [JSON.stringify(rows)],
+    );
+    return { parsed: rows.length, added: result.length };
+  }
+  post(
+    "tenders/import",
+    z.object({ releases: z.array(z.unknown()) }),
+    async (x) => persist(ocds(x)),
+  );
+  post("tenders/de", z.object({ day: z.iso.date() }), async (x) =>
+    persist(await german(x.day)),
+  );
+  const query = z.object({ query: z.string().min(2).max(500) });
+  post("tenders/ted", query, (x) => ted(x.query));
+  post("discoveries", query, (x) => search(x.query));
+  app.get<{ Querystring: { q?: string } }>("/v1/tenders", async (req) =>
+    db(
+      "select * from di.tenders where payload::text ilike $1 order by payload->>'date' desc limit 100",
+      ["%" + (req.query.q || "") + "%"],
+    ),
+  );
+  return app;
+}
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === import.meta.url
+) {
+  const app = await build();
+  for (const s of ["SIGINT", "SIGTERM"])
+    process.once(s, () => void app.close());
+  await app.listen({ host: process.env.HOST || "127.0.0.1", port: 8080 });
+}

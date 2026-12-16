@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Data Intelligence</title>
+  <style>
+    body {
+      background: #f5f6f7;
+      color: #15293e;
+      font: 16px/1.6 system-ui;
+      margin: 6vh auto;
+      padding: 0 6%;
+      max-width: 970px;
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 46px);
+      letter-spacing: -0.05em;
+      margin: 0;
+    }
+    form,
+    section {
+      background: white;
+      border: 1px solid #dfe4ea;
+      padding: 20px;
+      margin-top: 18px;
+      border-radius: 12px;
+    }
+    input,
+    button,
+    select {
+      font: inherit;
+      padding: 8px 12px;
+      border: 1px solid #cad4dd;
+      border-radius: 6px;
+      margin: 4px 0;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      background: #075852;
+      color: white;
+      cursor: pointer;
+    }
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-height: 50vh;
+      overflow: auto;
+    }
+    a {
+      color: #075852;
+    }
+    small {
+      letter-spacing: 0.13em;
+      color: #075852;
+    }
+  </style>
+  <small>OPERATIONS / 01</small>
+  <h1>Data Intelligence</h1>
+  <input type="password" id="token" placeholder="API-Key" autocomplete="off" />
+  <a href="/docs/">API-Dokumentation</a>
+  <form>
+    <strong>Unternehmen recherchieren</strong><br />
+    <input required name="external_id" placeholder="ERP-ID" /><input
+      required
+      name="company_name"
+      placeholder="Firmenname"
+    /><input required type="url" name="website" placeholder="https://…" />
+    <select name="profile">
+      <option>basic</option>
+      <option selected>full</option>
+      <option>deep</option>
+    </select>
+    <button>Recherche starten</button>
+  </form>
+  <section>
+    <nav></nav>
+    <pre id="result">API-Key eingeben und Bereich auswählen.</pre>
+  </section>
+  <script>
+    const out = document.querySelector("pre");
+    let sequence = 0;
+    async function show(path, data) {
+      const seq = ++sequence;
+      out.textContent = "Lädt …";
+      try {
+        const r = await fetch("/v1/" + path, {
+          method: data ? "POST" : "GET",
+          headers: {
+            Authorization: "Bearer " + document.querySelector("#token").value,
+            ...(data ? { "Content-Type": "application/json" } : {}),
+          },
+          body: data ? JSON.stringify(data) : undefined,
+        });
+        const x = await r.json();
+        if (seq !== sequence) return;
+        out.textContent = JSON.stringify(x, null, 2);
+        if (
+          r.ok &&
+          x.id &&
+          (r.status === 202 ||
+            ["queued", "running", "retrying"].includes(x.state))
+        )
+          setTimeout(() => {
+            if (seq === sequence) show("jobs/" + x.id);
+          }, 2000);
+      } catch {
+        out.textContent = "Verbindung fehlgeschlagen.";
+      }
+    }
+    for (const [path, name] of Object.entries({
+      signals: "Signale",
+      segments: "Segmente",
+      opportunities: "Vertriebschancen",
+      competitors: "Wettbewerb",
+      tenders: "Vergaben",
+      revenue: "Umsatz",
+      usage: "KI-Verbrauch",
+    })) {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = () => show(path);
+      document.querySelector("nav").append(b, " ");
+    }
+    document.querySelector("form").onsubmit = (e) => {
+      e.preventDefault();
+      show("enrichments", Object.fromEntries(new FormData(e.target)));
+    };
+  </script>
+</html>
