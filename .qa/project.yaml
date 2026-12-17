@@ -1,0 +1,39 @@
+# QA / gate contract for data-intelligence (single-operator API appliance)
+name: data-intelligence
+profile: api-only
+has_ui: false # ops admin.html is served by the API; no separate FE package
+primary_languages: [ts]
+
+testGate:
+  required:
+    - check
+    - lint
+    - test
+  commands:
+    check: npm run check
+    lint: npm run lint
+    test: npm test
+  typedStrict:
+    enabled: true
+    note: Prefer no new `any`; legacy spots in research/match are Boy Scout on touch
+  secureByDefault:
+    enabled: true
+    notes:
+      - Bearer API_KEY on /v1
+      - SSRF via src/url-policy.ts before crawl/watch/llm-config
+      - Security headers + CSP nonce on admin HTML
+      - PROTECT_DOCS / loopback docs policy
+      - LLM_CONFIG_ENABLED fail-closed
+
+security:
+  model: shared-api-key-appliance
+  docs_default: loopback-public
+  llm_config_default: disabled
+  session_storage_api_key: accepted-with-ui-warning
+
+docs:
+  required:
+    - AGENTS.md
+    - docs/ARCHITECTURE.md
+    - README.md
+    - .env.example

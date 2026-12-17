@@ -1,9 +1,13 @@
 /**
  * Optional ChangeDetection.io client for richer change tracking.
  * When CHANGEDETECTION_URL is unset, callers keep digest-based `changed`.
+ *
+ * SSRF: watches are created only after `assertPublicTarget` (allowed + DNS/public IP).
+ * Invalid / private / special-use hosts skip watch creation and return an error detail.
  */
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { assertPublicTarget } from "./url-policy.ts";
 
 export function changeDetectionConfigured() {
   return Boolean(process.env.CHANGEDETECTION_URL?.trim());
@@ -112,6 +116,27 @@ export async function detectChange(
   currentDigest: string,
 ): Promise<ChangeDetail> {
   try {
+    let target: URL;
+    try {
+      target = new URL(url);
+    } catch {
+      return {
+        provider: "changedetection",
+        changed: null,
+        error: "invalid URL",
+      };
+    }
+    // Skip watch creation when static SSRF validation fails (no CD egress for bad hosts).
+    try {
+      await assertPublicTarget(target);
+    } catch (e) {
+      return {
+        provider: "changedetection",
+        changed: null,
+        error: e instanceof Error ? e.message : "address rejected",
+      };
+    }
+    // Keep caller URL string (URL.href may add a trailing "/") so existing watches match.
     const watchId = await ensureWatch(url);
     const all = await listWatches();
     const raw = all[watchId];

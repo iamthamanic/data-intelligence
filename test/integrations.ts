@@ -116,9 +116,41 @@ test("crawlRendered fails clearly when empty", async (t) => {
   await assert.rejects(() => crawlRendered("https://firma.example"), /crawl4ai_empty/);
 });
 
-test("detectChange records provider errors without throwing", async (t) => {
+test("crawlRendered rejects special-use hosts before egress", async (t) => {
+  process.env.CRAWL4AI_URL = "http://crawl4ai.test";
+  t.after(() => delete process.env.CRAWL4AI_URL);
+  let fetched = false;
+  t.mock.method(globalThis, "fetch", async () => {
+    fetched = true;
+    return Response.json({ success: true, results: [{ html: "<body>x</body>" }] });
+  });
+  await assert.rejects(() => crawlRendered("https://intranet.local"), /invalid URL/);
+  await assert.rejects(() => crawlRendered("http://firma.example"), /invalid URL/);
+  assert.equal(fetched, false);
+});
+
+test("detectChange skips watch when SSRF validation fails", async (t) => {
   process.env.CHANGEDETECTION_URL = "http://cd.test";
   t.after(() => delete process.env.CHANGEDETECTION_URL);
+  let fetched = false;
+  t.mock.method(globalThis, "fetch", async () => {
+    fetched = true;
+    return Response.json({});
+  });
+  const detail = await detectChange("https://intranet.local", "abc");
+  assert.equal(detail.provider, "changedetection");
+  assert.equal(detail.changed, null);
+  assert.match(String(detail.error), /invalid URL|address rejected/);
+  assert.equal(fetched, false);
+});
+
+test("detectChange records provider errors without throwing", async (t) => {
+  process.env.CHANGEDETECTION_URL = "http://cd.test";
+  process.env.DI_SSRF_DNS_STUB = "1.1.1.1";
+  t.after(() => {
+    delete process.env.CHANGEDETECTION_URL;
+    delete process.env.DI_SSRF_DNS_STUB;
+  });
   t.mock.method(globalThis, "fetch", async () => {
     throw Error("network");
   });
@@ -131,9 +163,11 @@ test("detectChange records provider errors without throwing", async (t) => {
 test("detectChange uses watch history digest", async (t) => {
   process.env.CHANGEDETECTION_URL = "http://cd.test";
   process.env.CHANGEDETECTION_API_KEY = "k".repeat(32);
+  process.env.DI_SSRF_DNS_STUB = "1.1.1.1";
   t.after(() => {
     delete process.env.CHANGEDETECTION_URL;
     delete process.env.CHANGEDETECTION_API_KEY;
+    delete process.env.DI_SSRF_DNS_STUB;
   });
   t.mock.method(globalThis, "fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);

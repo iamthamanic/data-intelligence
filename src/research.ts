@@ -1,8 +1,5 @@
 import { load } from "cheerio";
 import { Agent, request } from "undici";
-import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
-import ip from "ipaddr.js";
 import { z } from "zod";
 import { XMLParser } from "fast-xml-parser";
 import {
@@ -11,17 +8,14 @@ import {
   crawlRendered,
   staticInsufficient,
 } from "./crawl4ai.ts";
+import {
+  allowed,
+  assertPublicTarget,
+  publicIP,
+} from "./url-policy.ts";
 
-export function allowed(url: URL) {
-  return (
-    url.protocol === "https:" &&
-    !url.port &&
-    !url.username &&
-    !url.password &&
-    /^[a-z0-9.-]+\.[a-z]{2,}$/.test(url.hostname) &&
-    !isIP(url.hostname)
-  );
-}
+export { allowed, assertPublicTarget, publicIP } from "./url-policy.ts";
+
 export const website = z
   .url()
   .max(512)
@@ -39,14 +33,8 @@ export const company = z
   })
   .strict();
 export type Company = z.infer<typeof company>;
-export function publicIP(address: string) {
-  return ip.process(address).range() === "unicast";
-}
 export async function readPageStatic(url: URL, redirects = 0): Promise<string> {
-  if (!allowed(url)) throw Error("invalid URL");
-  const ips = await lookup(url.hostname, { all: true });
-  if (!ips.length || ips.some((i) => !publicIP(i.address)))
-    throw Error("address rejected");
+  const ips = await assertPublicTarget(url);
   const pin = ips.find((i) => i.family === 4) ?? ips[0];
   const agent = new Agent({
     connect: {
@@ -93,8 +81,9 @@ export async function readPageStatic(url: URL, redirects = 0): Promise<string> {
 
 /**
  * Page reader with optional Crawl4AI enrichment.
- * Mode `always`: try Crawl4AI first, fall back to static.
- * Mode `fallback` (default): static first; Crawl4AI only when HTML looks insufficient.
+ * Mode `always`: after SSRF checks, try Crawl4AI first, fall back to static.
+ * Mode `fallback` (default, safer): static first; Crawl4AI only when HTML looks insufficient.
+ * Crawl4AI only receives URLs that already passed allowed()+DNS/publicIP (egress via crawl container).
  * When Crawl4AI fails, static HTML is kept and `failed` gets `crawl4ai:<url>` if provided.
  */
 export async function readPage(
@@ -105,8 +94,15 @@ export async function readPage(
   const href = url.href;
   if (crawl4aiConfigured() && crawl4aiMode() === "always") {
     try {
+      // SSRF gate before handing the URL to the Crawl4AI sidecar (which has its own egress).
+      await assertPublicTarget(url);
       return await crawlRendered(href);
-    } catch {
+    } catch (e) {
+      if (
+        e instanceof Error &&
+        (e.message === "invalid URL" || e.message === "address rejected")
+      )
+        throw e;
       failed?.push("crawl4ai:" + href);
       return readPageStatic(url, redirects);
     }
@@ -118,6 +114,8 @@ export async function readPage(
     staticInsufficient(html)
   ) {
     try {
+      // Static path already validated DNS; re-check allowed() for defense in depth.
+      await assertPublicTarget(url);
       return await crawlRendered(href);
     } catch {
       failed?.push("crawl4ai:" + href);

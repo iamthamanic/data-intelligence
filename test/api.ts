@@ -22,6 +22,10 @@ test("only public addresses and HTTPS", () => {
     "http://test.example",
     "https://user:pw@test.example",
     "https://127.0.0.1",
+    "https://intranet.local",
+    "https://app.internal",
+    "https://foo.localhost",
+    "https://svc.test",
   ])
     assert(!company.safeParse({ ...body, website }).success);
 });
@@ -55,6 +59,36 @@ test("ERP integration", { skip: !process.env.TEST_DATABASE_URL }, async (t) => {
   const get = (url: string) => app.inject({ url: "/v1/" + url, headers });
   assert.equal((await app.inject("/v1/signals")).statusCode, 401);
   assert.equal((await app.inject("/docs/json")).statusCode, 200);
+  const home = await app.inject("/");
+  assert.equal(home.statusCode, 200);
+  assert.match(String(home.headers["x-frame-options"]), /DENY/i);
+  assert.match(String(home.headers["content-security-policy"]), /nonce-/);
+  assert.match(String(home.headers["referrer-policy"]), /no-referrer/);
+  // llm-config fail-closed unless LLM_CONFIG_ENABLED=1
+  delete process.env.LLM_CONFIG_ENABLED;
+  assert.equal(
+    (
+      await app.inject({
+        method: "PUT",
+        url: "/v1/internal/llm-config",
+        headers,
+        payload: {
+          ai_url: "https://llm.example/v1/chat/completions",
+          ai_key: "k".repeat(16),
+          ai_model: "x",
+          ai_monthly_calls: 1,
+        },
+      })
+    ).statusCode,
+    404,
+  );
+  process.env.PROTECT_DOCS = "1";
+  assert.equal((await app.inject("/docs/json")).statusCode, 401);
+  assert.equal(
+    (await app.inject({ url: "/docs/json", headers })).statusCode,
+    200,
+  );
+  delete process.env.PROTECT_DOCS;
   assert.equal((await post("enrichments", {})).statusCode, 422);
   const r = await post("enrichments", body, external_id);
   assert.equal(r.statusCode, 202, r.body);

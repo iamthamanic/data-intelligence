@@ -6,7 +6,12 @@ import pg from "pg";
 import { run } from "graphile-worker";
 import { z } from "zod";
 import { readFile } from "node:fs/promises";
-import { createHmac, createHash, timingSafeEqual } from "node:crypto";
+import {
+  createHmac,
+  createHash,
+  timingSafeEqual,
+  randomBytes,
+} from "node:crypto";
 import { pathToFileURL } from "node:url";
 import {
   classify,
@@ -15,6 +20,7 @@ import {
   research,
   type Company,
 } from "./research.ts";
+import { assertLlmEndpoint } from "./url-policy.ts";
 import { search, ted, ocds, german, SourceError } from "./sources.ts";
 import {
   changeDetectionConfigured,
@@ -28,6 +34,44 @@ import {
   attachTenderHits,
 } from "./enrich-attach.ts";
 import type { TenderHit } from "./tender-link.ts";
+
+function isLoopbackRequest(req: {
+  ip?: string;
+  headers: Record<string, unknown>;
+}) {
+  const hostHeader = String(req.headers.host || "")
+    .split(":")[0]
+    .toLowerCase();
+  const loopbackHost =
+    hostHeader === "localhost" ||
+    hostHeader === "127.0.0.1" ||
+    hostHeader === "[::1]" ||
+    hostHeader === "::1";
+  const ip = String(req.ip || "");
+  const loopbackIp =
+    ip === "127.0.0.1" ||
+    ip === "::1" ||
+    ip === "::ffff:127.0.0.1" ||
+    ip.endsWith("127.0.0.1");
+  return loopbackHost || loopbackIp;
+}
+
+/** OpenAPI UI is public on loopback by default; set PROTECT_DOCS=1 to always require Bearer. */
+function docsArePublic(req: {
+  ip?: string;
+  headers: Record<string, unknown>;
+}) {
+  if (process.env.PROTECT_DOCS === "1") return false;
+  if (process.env.DOCS_PUBLIC === "0") return false;
+  // Default: public only for local pilot (loopback). Non-loopback requires auth.
+  return isLoopbackRequest(req);
+}
+
+function injectHtmlNonce(html: string, nonce: string) {
+  return html
+    .replace(/<style(\s[^>]*)?>/gi, `<style nonce="${nonce}"$1>`)
+    .replace(/<script(\s[^>]*)?>/gi, `<script nonce="${nonce}"$1>`);
+}
 
 function hash(s: string) {
   return createHash("sha256").update(s).digest();
@@ -239,10 +283,38 @@ export async function build(read = readPage) {
       },
     },
   });
-  const app = Fastify({ bodyLimit: 2000000 });
+  const app = Fastify({ bodyLimit: 2000000, trustProxy: false });
   app.addHook("onClose", async () => {
     await runner.stop();
     await pool.end();
+  });
+  // Security headers on every response. CSP uses a per-response nonce for admin.html
+  // inline script/style; Google Fonts are allowlisted. Debt: swagger-ui may need
+  // looser CSP on /docs — we set a separate policy there.
+  app.addHook("onRequest", async (req, reply) => {
+    const nonce = randomBytes(16).toString("base64url");
+    (req as { cspNonce?: string }).cspNonce = nonce;
+    reply.header("X-Frame-Options", "DENY");
+    reply.header("X-Content-Type-Options", "nosniff");
+    reply.header("Referrer-Policy", "no-referrer");
+    reply.header(
+      "Permissions-Policy",
+      "camera=(), microphone=(), geolocation=(), payment=()",
+    );
+    reply.header("Cross-Origin-Opener-Policy", "same-origin");
+    const path = req.url.split("?")[0];
+    if (path.startsWith("/docs")) {
+      // Swagger UI bundles inline styles/scripts — documented CSP debt for /docs only.
+      reply.header(
+        "Content-Security-Policy",
+        "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:",
+      );
+    } else {
+      reply.header(
+        "Content-Security-Policy",
+        `default-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; img-src 'self' data:; style-src 'self' 'nonce-${nonce}' https://fonts.googleapis.com; script-src 'self' 'nonce-${nonce}'; connect-src 'self'; font-src 'self' https://fonts.gstatic.com data:`,
+      );
+    }
   });
   await app.register(limit, { max: 120, timeWindow: "1 minute" });
   await app.register(swagger, {
@@ -255,21 +327,41 @@ export async function build(read = readPage) {
     },
   });
   await app.register(ui, { routePrefix: "/docs" });
-  app.get("/", async (_, reply) =>
-    reply
-      .type("text/html")
-      .send(await readFile(new URL("admin.html", import.meta.url))),
-  );
-  /** BU2 native mode — push LLM BYOK at runtime without container restart. */
+  app.get("/", async (req, reply) => {
+    const nonce = (req as { cspNonce?: string }).cspNonce || "";
+    const raw = await readFile(new URL("admin.html", import.meta.url), "utf8");
+    return reply.type("text/html").send(injectHtmlNonce(raw, nonce));
+  });
+  /**
+   * BU2 native mode — push LLM BYOK at runtime without container restart.
+   * Fail-closed: disabled unless LLM_CONFIG_ENABLED=1; AI_URL must be HTTPS
+   * with a public resolvable host (private/link-local rejected).
+   */
   app.put("/v1/internal/llm-config", async (req, reply) => {
+    if (process.env.LLM_CONFIG_ENABLED !== "1")
+      return reply.code(404).send({ error: "not_found" });
     const body = z
       .object({
-        ai_url: z.string().url(),
-        ai_key: z.string().min(8),
+        ai_url: z.string().url().max(512),
+        ai_key: z.string().min(8).max(4096),
         ai_model: z.string().min(1).max(120),
         ai_monthly_calls: z.coerce.number().int().nonnegative().max(500),
       })
       .parse(req.body);
+    let aiUrl: URL;
+    try {
+      aiUrl = new URL(body.ai_url);
+    } catch {
+      return reply.code(422).send({ error: "invalid_request", message: "invalid URL" });
+    }
+    try {
+      await assertLlmEndpoint(aiUrl);
+    } catch (e) {
+      return reply.code(422).send({
+        error: "invalid_request",
+        message: e instanceof Error ? e.message : "address rejected",
+      });
+    }
     process.env.AI_URL = body.ai_url;
     process.env.AI_KEY = body.ai_key;
     process.env.AI_MODEL = body.ai_model;
@@ -277,12 +369,14 @@ export async function build(read = readPage) {
     return reply.send({ ok: true, model: body.ai_model });
   });
   app.addHook("onRequest", async (req, reply) => {
-    if (
-      req.url === "/" ||
-      req.url === "/health" ||
-      req.url.startsWith("/docs/")
-    )
+    const path = req.url.split("?")[0];
+    if (path === "/" || path === "/health") return;
+    if (path === "/docs" || path.startsWith("/docs/")) {
+      if (docsArePublic(req)) return;
+      // fall through to Bearer check
+    } else if (!path.startsWith("/v1/")) {
       return;
+    }
     if (
       !timingSafeEqual(
         hash(req.headers.authorization || ""),

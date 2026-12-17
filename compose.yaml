@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:17-alpine
+    image: postgres:17-alpine3.25
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
       POSTGRES_DB: intelligence
@@ -27,6 +27,9 @@ services:
       AI_KEY: ${AI_KEY:-}
       AI_MODEL: ${AI_MODEL:-}
       AI_MONTHLY_CALLS: ${AI_MONTHLY_CALLS:-0}
+      LLM_CONFIG_ENABLED: ${LLM_CONFIG_ENABLED:-}
+      PROTECT_DOCS: ${PROTECT_DOCS:-}
+      DOCS_PUBLIC: ${DOCS_PUBLIC:-}
       WEBHOOK_URL: ${WEBHOOK_URL:-}
       WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
       DE_ACCEPT: ${DE_ACCEPT:-}
@@ -66,19 +69,20 @@ services:
       start_period: 15s
     restart: unless-stopped
     init: true
-  # Optional: JS rendering. Enable with: docker compose --profile crawl4ai up -d
+  # Optional (später): JS rendering. Enable with: docker compose --profile crawl4ai up -d
+  # Then set CRAWL4AI_URL=http://crawl4ai:11235 and recreate api. Default mode=fallback (safer).
   crawl4ai:
     profiles: ["crawl4ai"]
-    image: unclecode/crawl4ai:latest
+    image: unclecode/crawl4ai:0.9.6
     environment:
       CRAWL4AI_API_TOKEN: ${CRAWL4AI_TOKEN:-}
     ports:
       - "${CRAWL4AI_PUBLISH_HOST:-127.0.0.1}:${CRAWL4AI_PUBLISH_PORT:-11235}:11235"
     restart: unless-stopped
-  # Optional: richer change watches. Enable with: docker compose --profile changedetection up -d
+  # Optional (später): richer change watches. Enable with: docker compose --profile changedetection up -d
   changedetection:
     profiles: ["changedetection"]
-    image: dgtlmoon/changedetection.io:latest
+    image: dgtlmoon/changedetection.io:0.71.3
     environment:
       PLAYWRIGHT_DRIVER_URL: ""
     volumes:

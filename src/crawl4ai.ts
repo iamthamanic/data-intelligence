@@ -1,8 +1,15 @@
 /**
  * Optional Crawl4AI HTTP client for JS-rendered pages.
  * Used when CRAWL4AI_URL is set; falls back to static fetch elsewhere.
+ *
+ * SSRF / egress: callers MUST only pass URLs that already passed
+ * `allowed()` + DNS/publicIP (`assertPublicTarget`). This module re-checks
+ * `allowed()` before POSTing to Crawl4AI. The Crawl4AI container then
+ * fetches the target on its own network — treat that sidecar as trusted
+ * egress and keep CRAWL4AI_MODE=fallback (default) unless you need always.
  */
 import { z } from "zod";
+import { allowed } from "./url-policy.ts";
 
 const resultSchema = z.object({
   success: z.boolean().optional(),
@@ -47,6 +54,14 @@ export function staticInsufficient(html: string) {
 export async function crawlRendered(url: string): Promise<string> {
   const base = process.env.CRAWL4AI_URL?.replace(/\/$/, "");
   if (!base) throw Error("crawl4ai_unconfigured");
+  let target: URL;
+  try {
+    target = new URL(url);
+  } catch {
+    throw Error("invalid URL");
+  }
+  // Defense in depth — never ask Crawl4AI to fetch a host we would reject statically.
+  if (!allowed(target)) throw Error("invalid URL");
   const headers: Record<string, string> = {
     "content-type": "application/json",
     accept: "application/json",
@@ -61,7 +76,7 @@ export async function crawlRendered(url: string): Promise<string> {
       Number(process.env.CRAWL4AI_TIMEOUT_MS || 45000) || 45000,
     ),
     body: JSON.stringify({
-      urls: [url],
+      urls: [target.href],
       browser_config: {
         type: "BrowserConfig",
         params: { headless: true },
