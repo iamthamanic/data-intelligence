@@ -191,6 +191,75 @@
         padding-left: 1.1rem;
       }
 
+      .gate-card.wide {
+        width: min(560px, 100%);
+      }
+
+      .wizard-steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin: 0 0 1.1rem;
+      }
+
+      .wizard-steps span {
+        font: 600 0.68rem/1 var(--mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.55rem;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--faint);
+        background: var(--surface);
+      }
+
+      .wizard-steps span.on {
+        color: var(--accent-ink);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .wizard-panel[hidden] {
+        display: none !important;
+      }
+
+      .warn-callout {
+        margin: 0 0 1rem;
+        padding: 0.75rem 0.85rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid #f0d2a0;
+        background: var(--warn-soft);
+        color: #7c4a03;
+        font-size: 0.86rem;
+      }
+
+      .warn-callout strong {
+        display: block;
+        margin-bottom: 0.2rem;
+      }
+
+      .copy-block {
+        position: relative;
+        margin: 0.6rem 0 1rem;
+      }
+
+      .copy-block pre {
+        margin: 0;
+        padding: 0.85rem 1rem;
+        background: #0f1219;
+        color: #e8ebf0;
+        border-radius: var(--radius-sm);
+        font: 0.78rem/1.45 var(--mono);
+        overflow-x: auto;
+        white-space: pre-wrap;
+      }
+
+      .copy-block button {
+        position: absolute;
+        top: 0.45rem;
+        right: 0.45rem;
+      }
+
       .field {
         display: flex;
         flex-direction: column;
@@ -836,43 +905,105 @@
   </head>
   <body>
     <div id="gate">
-      <div class="gate-card">
-        <p class="eyebrow">Operator Console</p>
+      <div class="gate-card wide">
+        <p class="eyebrow">Erste Schritte</p>
         <h1>Data Intelligence</h1>
         <p>
-          Melden Sie sich mit dem Server-API-Schlüssel an. Der Schlüssel bleibt nur
-          in dieser Browser-Sitzung (<code>sessionStorage</code>) und geht als
-          Bearer-Token an die API - nie in die Server-<code>.env</code>.
+          Selbst gehostete Anreicherung für Firmenwebsites — ohne Multi-Tenant-SaaS.
+          Folgen Sie dem Kurz-Assistenten oder springen Sie zum Schlüssel.
         </p>
+        <div class="wizard-steps" id="wiz-steps" aria-hidden="true">
+          <span data-step="1" class="on">1 · Was ist das?</span>
+          <span data-step="2">2 · API-Key</span>
+          <span data-step="3">3 · Verbindungstest</span>
+          <span data-step="4">4 · Loslegen</span>
+        </div>
         <p id="gate-error" class="error-banner" hidden role="alert"></p>
-        <form id="gate-form">
-          <div class="field">
-            <label for="gate-key">API-Schlüssel</label>
-            <input
-              id="gate-key"
-              type="password"
-              name="api_key"
-              autocomplete="off"
-              required
-              minlength="8"
-              placeholder="Wert aus DI_API_KEY / API_KEY"
-            />
-            <p class="hint">
-              Mindestens 8 Zeichen; produktiv typischerweise 32+. Bei 401 bleibt
-              dieses Tor sichtbar.
-            </p>
+
+        <div class="wizard-panel" data-wiz="1">
+          <p>
+            Data Intelligence liest eine <strong>bestätigte HTTPS-Firmenwebsite</strong>
+            und liefert Fakten, Segmente und Vertriebshinweise als Vorschläge.
+            Ihr CRM bleibt die Wahrheitsquelle — nichts wird still überschrieben.
+          </p>
+          <aside class="warn-callout">
+            <strong>So funktioniert der Start</strong>
+            Docker startet Datenbank + API. Den geheimen Schlüssel finden Sie in der
+            Datei <code>.env</code> im Projektordner (Zeile <code>API_KEY=</code>).
+            Die Oberfläche liest die Datei <em>nicht</em> vom Server — Sie kopieren
+            den Wert einmalig hier hinein.
+          </aside>
+          <div class="btn-row">
+            <button type="button" class="btn" id="wiz-next-1">Weiter</button>
+            <button type="button" class="btn btn-ghost" id="wiz-skip-key">
+              Direkt zum Schlüssel
+            </button>
           </div>
-          <button class="btn" type="submit">Console öffnen</button>
-        </form>
-        <div class="gate-meta">
-          Nach dem Login:
-          <ul>
-            <li>Dashboard zeigt Health, KI-Verbrauch und Integrationen</li>
-            <li>Anreicherung startet Jobs und pollt bis fertig</li>
-            <li>
-              <a href="/docs/">OpenAPI unter /docs/</a> für alle Routen
-            </li>
-          </ul>
+        </div>
+
+        <div class="wizard-panel" data-wiz="2" hidden>
+          <aside class="warn-callout">
+            <strong>Sicherheitshinweis</strong>
+            Der API-Schlüssel wird in <code>sessionStorage</code> dieser Browser-Sitzung
+            gehalten (nicht dauerhaft auf der Festplatte wie ein Passwort-Manager).
+            Nutzen Sie keinen geteilten/öffentlichen Browser. Nach dem Tab-Schließen
+            ist der Schlüssel weg — erneut aus <code>.env</code> einfügen.
+          </aside>
+          <form id="gate-form">
+            <div class="field">
+              <label for="gate-key">API-Schlüssel aus .env</label>
+              <input
+                id="gate-key"
+                type="password"
+                name="api_key"
+                autocomplete="off"
+                required
+                minlength="8"
+                placeholder="API_KEY=… aus der Projektdatei .env"
+              />
+              <p class="hint">
+                Pfad: Projektordner → Datei <code>.env</code> → Zeile
+                <code>API_KEY=</code>. Mindestens 32 Zeichen in Produktion.
+              </p>
+            </div>
+            <div class="btn-row">
+              <button class="btn" type="submit">Schlüssel prüfen</button>
+              <button type="button" class="btn btn-ghost" id="wiz-back-2">Zurück</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="wizard-panel" data-wiz="3" hidden>
+          <p id="wiz-health">Prüfe Health und Status…</p>
+          <div class="btn-row">
+            <button type="button" class="btn" id="wiz-next-3" hidden>Weiter</button>
+            <button type="button" class="btn btn-ghost" id="wiz-retry-3">Erneut prüfen</button>
+          </div>
+        </div>
+
+        <div class="wizard-panel" data-wiz="4" hidden>
+          <p>
+            Alles bereit. Als Nächstes: eine Firma anreichern oder CRM-Bausteine
+            kopieren (Make / Zapier / n8n).
+          </p>
+          <div class="btn-row">
+            <button type="button" class="btn" id="wiz-enter-enrich">
+              Erste Firma anreichern
+            </button>
+            <button type="button" class="btn btn-ghost" id="wiz-enter-crm">
+              CRM anbinden
+            </button>
+            <button type="button" class="btn btn-ghost" id="wiz-enter-dash">
+              Zum Dashboard
+            </button>
+          </div>
+          <div class="gate-meta">
+            Hilfe:
+            <ul>
+              <li>Ausführlich: <code>docs/EINRICHTUNG.md</code></li>
+              <li>OpenAPI: <a href="/docs/">/docs/</a> (lokal oft ohne Extra-Login)</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>
@@ -903,6 +1034,7 @@
         <button type="button" class="nav-btn" data-panel="match">Match</button>
 
         <p class="nav-group">System</p>
+        <button type="button" class="nav-btn" data-panel="crm">CRM anbinden</button>
         <button type="button" class="nav-btn" data-panel="settings">Einstellungen</button>
 
         <div class="sidebar-foot">
@@ -1377,6 +1509,83 @@
           <pre class="out empty" id="match-out">Noch keine Antwort. LEI oder Places ausführen.</pre>
         </section>
 
+        <!-- CRM / no-code -->
+        <section class="panel" id="panel-crm" aria-labelledby="h-crm" hidden>
+          <header class="panel-head">
+            <h2 id="h-crm">CRM anbinden</h2>
+            <p class="lede">
+              Für Make, Zapier, n8n oder Ihre IT: Basis-URL, Bearer-Header und die
+              Sequenz Anreichern → Abfragen — ohne eigenen Code.
+            </p>
+          </header>
+          <aside class="warn-callout">
+            <strong>Kein automatisches Stammdaten-Overwrite</strong>
+            Ergebnisse sind Vorschläge. Mappen Sie Felder bewusst im CRM und lassen Sie
+            jemanden kritische Werte prüfen.
+          </aside>
+          <div class="box" style="margin-bottom: 0.85rem">
+            <h3 class="box-title">Kopiervorlagen</h3>
+            <p class="box-lede">
+              Basis-URL ist diese Instanz. Den API-Key finden Sie in der Server-Datei
+              <code>.env</code> (nicht hier anzeigen).
+            </p>
+            <p class="hint">Base URL</p>
+            <div class="copy-block">
+              <pre id="crm-base">http://127.0.0.1:8080</pre>
+              <button type="button" class="btn btn-ghost" data-copy="crm-base">Kopieren</button>
+            </div>
+            <p class="hint">Authorization-Header</p>
+            <div class="copy-block">
+              <pre id="crm-auth">Authorization: Bearer &lt;API_KEY aus .env&gt;</pre>
+              <button type="button" class="btn btn-ghost" data-copy="crm-auth">Kopieren</button>
+            </div>
+            <p class="hint">Ablauf in Klartext</p>
+            <ol style="margin: 0.4rem 0 1rem; padding-left: 1.2rem; color: var(--muted)">
+              <li>POST <code>/v1/enrichments</code> mit JSON (Firma + Website)</li>
+              <li>Antwort: Job-<code>id</code> (HTTP 202)</li>
+              <li>GET <code>/v1/jobs/{id}</code> wiederholen bis <code>completed</code> / <code>failed</code></li>
+              <li>Optional: GET <code>/v1/companies/{external_id}</code> fürs letzte Profil</li>
+            </ol>
+            <p class="hint">curl-Beispiel</p>
+            <div class="copy-block">
+              <pre id="crm-curl">export BASE="http://127.0.0.1:8080"
+export API_KEY="(Wert aus .env)"
+
+curl -sS "$BASE/v1/enrichments" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "Idempotency-Key: crm-42-v1" \
+  -H "Content-Type: application/json" \
+  -d '{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"full","ai_enabled":false}'
+
+# danach Job pollen:
+# curl -sS "$BASE/v1/jobs/&lt;job-uuid&gt;" -H "Authorization: Bearer $API_KEY"</pre>
+              <button type="button" class="btn btn-ghost" data-copy="crm-curl">Kopieren</button>
+            </div>
+          </div>
+          <div class="box">
+            <h3 class="box-title">Make / Zapier / n8n</h3>
+            <ul style="margin: 0; padding-left: 1.2rem; color: var(--muted)">
+              <li>
+                <strong>Make:</strong> Modul „HTTP → Make a request“ — Methode POST,
+                URL <code>{{BASE}}/v1/enrichments</code>, Header Authorization, Body JSON.
+                Danach Iterator/Sleep + GET auf <code>/v1/jobs/…</code>.
+              </li>
+              <li>
+                <strong>Zapier:</strong> „Webhooks by Zapier“ (POST) → Delay/Loop →
+                Webhooks GET. Mapping aus der JSON-Antwort ins CRM.
+              </li>
+              <li>
+                <strong>n8n:</strong> Node „HTTP Request“ (POST enrichments) → Wait →
+                HTTP Request (GET job). Fehlerpfad bei <code>failed</code>.
+              </li>
+              <li>
+                Kein öffentliches HTTPS? IT um Reverse-Proxy / Tunnel bitten — Port nicht
+                roh ins Internet legen. Details: <code>docs/EINRICHTUNG.md</code>.
+              </li>
+            </ul>
+          </div>
+        </section>
+
         <!-- Settings -->
         <section class="panel" id="panel-settings" aria-labelledby="h-set" hidden>
           <header class="panel-head">
@@ -1387,10 +1596,12 @@
             </p>
           </header>
           <aside class="callout danger">
-            <strong>Sicherheit</strong>
+            <strong>Sicherheit — API-Key im Browser</strong>
             <p>
-              Dieser Browser schreibt niemals die Server-<code>.env</code>. API-Key nur in
-              <code>sessionStorage</code>; Defaults nur in <code>localStorage</code>.
+              Der Schlüssel liegt in <code>sessionStorage</code> (nur diese Sitzung).
+              Das ist bequem für einen vertrauenswürdigen Betreiber, aber kein Tresor:
+              kein geteilter PC, kein Screenshot des Keys, nach dem Tab-Schließen erneut
+              aus <code>.env</code> einfügen. Diese Console schreibt niemals die Server-<code>.env</code>.
             </p>
           </aside>
           <div class="box" style="margin-bottom: 0.85rem">
@@ -1512,6 +1723,15 @@
           return { ok: r.ok, status: r.status, data };
         }
 
+        function enterApp() {
+          $("#gate").hidden = true;
+          $("#app").hidden = false;
+          applyPrefsToForms();
+          syncCrmBase();
+          showPanel("dashboard");
+          refreshDashboard();
+        }
+
         function enterGate(err) {
           $("#app").hidden = true;
           $("#gate").hidden = false;
@@ -1519,17 +1739,11 @@
           if (err) {
             e.hidden = false;
             e.textContent = err;
+            setWizardStep(2);
           } else {
             e.hidden = true;
+            setWizardStep(getKey() ? 2 : 1);
           }
-        }
-
-        function enterApp() {
-          $("#gate").hidden = true;
-          $("#app").hidden = false;
-          applyPrefsToForms();
-          showPanel("dashboard");
-          refreshDashboard();
         }
 
         function applyPrefsToForms() {
@@ -1599,7 +1813,7 @@
                 .filter(Boolean)
                 .join(" · ");
               return `<article class="integ-card">
-                <span class="name">${labels[k] || k}</span>
+                <span class="name">${escapeHtml(labels[k] || k)}</span>
                 ${chip(Boolean(v.configured))}
                 ${host}
                 ${extra ? `<span class="host">${extra}</span>` : ""}
@@ -1613,7 +1827,59 @@
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function setWizardStep(n) {
+          $$(".wizard-panel").forEach((p) => {
+            p.hidden = String(p.dataset.wiz) !== String(n);
+          });
+          $$("#wiz-steps span").forEach((s) => {
+            s.classList.toggle("on", String(s.dataset.step) === String(n));
+          });
+        }
+
+        async function runWizardHealth() {
+          const el = $("#wiz-health");
+          const next = $("#wiz-next-3");
+          next.hidden = true;
+          el.textContent = "Prüfe Health und Status…";
+          try {
+            const health = await fetch("/health").then((r) => r.json());
+            const usage = await api("usage");
+            if (!health.ok || !usage.ok) {
+              el.textContent =
+                "Health oder Status fehlgeschlagen. Läuft Docker? Stimmt der Key?";
+              return false;
+            }
+            el.textContent =
+              "Verbindung OK — API antwortet, Schlüssel akzeptiert. Weiter zur Nutzung.";
+            next.hidden = false;
+            return true;
+          } catch {
+            el.textContent = "Keine Verbindung zur API. Docker-Stack prüfen.";
+            return false;
+          }
+        }
+
+        function finishWizard(panel) {
+          enterApp();
+          if (panel) showPanel(panel);
+          toast("Willkommen");
+        }
+
+        function syncCrmBase() {
+          const base = location.origin;
+          const el = $("#crm-base");
+          if (el) el.textContent = base;
+          const curl = $("#crm-curl");
+          if (curl) {
+            curl.textContent = curl.textContent.replace(
+              /export BASE="[^"]*"/,
+              'export BASE="' + base + '"',
+            );
+          }
         }
 
         async function refreshDashboard() {
@@ -1750,20 +2016,49 @@
                   ? "API-Schlüssel abgelehnt."
                   : "Anmeldung fehlgeschlagen (" + status + ").",
               );
+              setWizardStep(2);
               return;
             }
-            enterApp();
-            toast("Angemeldet");
+            setWizardStep(3);
+            await runWizardHealth();
           } catch {
             clearKey();
             enterGate("Verbindung fehlgeschlagen.");
+            setWizardStep(2);
           }
+        });
+
+        $("#wiz-next-1")?.addEventListener("click", () => setWizardStep(2));
+        $("#wiz-skip-key")?.addEventListener("click", () => setWizardStep(2));
+        $("#wiz-back-2")?.addEventListener("click", () => setWizardStep(1));
+        $("#wiz-retry-3")?.addEventListener("click", () => runWizardHealth());
+        $("#wiz-next-3")?.addEventListener("click", () => setWizardStep(4));
+        $("#wiz-enter-enrich")?.addEventListener("click", () =>
+          finishWizard("enrich"),
+        );
+        $("#wiz-enter-crm")?.addEventListener("click", () => finishWizard("crm"));
+        $("#wiz-enter-dash")?.addEventListener("click", () =>
+          finishWizard("dashboard"),
+        );
+
+        $$("[data-copy]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-copy");
+            const text = $("#" + id)?.textContent || "";
+            try {
+              await navigator.clipboard.writeText(text);
+              toast("Kopiert");
+            } catch {
+              toast("Kopieren fehlgeschlagen");
+            }
+          });
         });
 
         $("#logout-btn").addEventListener("click", () => {
           clearKey();
           enterGate();
           $("#gate-key").value = "";
+          setWizardStep(2);
           toast("Abgemeldet");
         });
 

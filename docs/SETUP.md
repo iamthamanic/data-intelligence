@@ -30,6 +30,17 @@ Production notes:
 
 Always terminate TLS at the proxy and keep the Bearer key in server-side CRM/ERP clients only.
 
+Security-related env (optional):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `PROTECT_DOCS` | unset | `1` = Bearer required for `/docs` always |
+| `DOCS_PUBLIC` | unset | `0` = same as protect; otherwise `/docs` is public on **loopback** only |
+| `LLM_CONFIG_ENABLED` | unset | `1` enables `PUT /v1/internal/llm-config` (HTTPS + public AI host required) |
+| `CRAWL4AI_MODE` | `fallback` | Prefer `fallback`; Crawl4AI only receives SSRF-checked URLs |
+
+Non-technical walkthrough: [EINRICHTUNG.md](EINRICHTUNG.md).
+
 ## 3. Compose
 
 ```bash

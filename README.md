@@ -15,15 +15,29 @@ Selbst hostbare **REST-API** für deutsche B2B-Firmenprofile, Marketingsegmente 
 | **UI** | Ops-Console unter `/` · Swagger unter `/docs/` |
 | **Stand** | Phasen 1–4 implementiert · externe KI standardmäßig aus |
 
-**Docs:** [SETUP](docs/SETUP.md) · [PRD Phase 1](docs/PRD-PHASE1.md) · [Roadmap](docs/ROADMAP.md) · [Quellen B2B](docs/SOURCES-B2B.md) · [Business Ultra](docs/BUSINESS_ULTRA.md) · [UI Styleguide](docs/UI_STYLEGUIDE.md) · [`.env.example`](.env.example)
+**Docs:** [Einrichtung ohne Code](docs/EINRICHTUNG.md) · [SETUP](docs/SETUP.md) · [Architecture](docs/ARCHITECTURE.md) · [PRD Phase 1](docs/PRD-PHASE1.md) · [Roadmap](docs/ROADMAP.md) · [Quellen B2B](docs/SOURCES-B2B.md) · [Business Ultra](docs/BUSINESS_ULTRA.md) · [UI Styleguide](docs/UI_STYLEGUIDE.md) · [`.env.example`](.env.example)
+
+---
+
+## Für Nicht-Entwickler
+
+Sie brauchen **Docker Desktop**, keinen Programmierer:
+
+1. Docker Desktop installieren und starten  
+2. Im Projektordner `./scripts/setup.sh` ausführen (fragt nach, baut & startet)  
+3. Browser öffnen → Adresse aus der Erfolgsbox (meist `http://127.0.0.1:8080/`)  
+4. `API_KEY` aus der Datei `.env` einfügen → Console  
+5. Erste Firma unter **Anreicherung** starten; CRM später über Make/Zapier/n8n (Anleitung in der Ops-UI und in [docs/EINRICHTUNG.md](docs/EINRICHTUNG.md))
+
+Standard-Stack = nur **Datenbank + API**. Optionale Profile (Crawl4AI, ChangeDetection) sind „später“.
 
 ---
 
 ## Schnellstart
 
 ```bash
-./scripts/setup.sh                 # legt .env an (API_KEY + DB_PASSWORD), weicht Port aus falls 8080 belegt
-docker compose up -d --build
+./scripts/setup.sh                 # interaktiv: Docker prüfen, .env, optional up --build
+docker compose up -d --build       # falls Sie --no-up genutzt haben
 curl -sS "http://127.0.0.1:${API_PUBLISH_PORT:-8080}/health"
 ```
 
