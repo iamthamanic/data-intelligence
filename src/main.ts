@@ -133,13 +133,24 @@ export async function build(read = readPage) {
             try {
               await client.query("begin");
               await client.query("select pg_advisory_xact_lock(735126)");
-              reserved =
-                (
-                  await client.query(
-                    "insert into di.costs(id) select $1 where (select count(*) from di.costs where created>=date_trunc('month',now()))<$2 on conflict do nothing returning id",
-                    [id, cap],
-                  )
-                ).rowCount === 1;
+              // Reuse this job's prior reservation on enrich retry (crash after
+              // reserve, or after AI write before job completed). Do not treat
+              // an existing di.costs row as a global monthly limit miss.
+              const prior = await client.query(
+                "select tokens from di.costs where id=$1 for update",
+                [id],
+              );
+              if (prior.rowCount === 1) {
+                reserved = true;
+              } else {
+                reserved =
+                  (
+                    await client.query(
+                      "insert into di.costs(id) select $1 where (select count(*) from di.costs where created>=date_trunc('month',now()))<$2 on conflict do nothing returning id",
+                      [id, cap],
+                    )
+                  ).rowCount === 1;
+              }
               await client.query("commit");
             } catch (e) {
               await client.query("rollback");
