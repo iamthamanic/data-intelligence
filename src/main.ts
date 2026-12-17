@@ -22,6 +22,12 @@ import {
 } from "./changedetection.ts";
 import { suggestLei, suggestPlaces } from "./match.ts";
 import { buildStatus } from "./status.ts";
+import {
+  attachBundesanzeiger,
+  attachMatches,
+  attachTenderHits,
+} from "./enrich-attach.ts";
+import type { TenderHit } from "./tender-link.ts";
 
 function hash(s: string) {
   return createHash("sha256").update(s).digest();
@@ -157,12 +163,51 @@ export async function build(read = readPage) {
               }
             } else result.failed.push("ai_limit");
           }
+          // Phase 4 supplements — non-blocking; suggestions only, never overwrite master data.
+          const matchCacheGet = async (kind: string, key: string) => {
+            await db(
+              "delete from di.match_cache where created < now() - interval '7 days'",
+            );
+            const [row] = await db(
+              "select payload from di.match_cache where kind=$1 and query_key=$2",
+              [kind, key],
+            );
+            return row?.payload ?? null;
+          };
+          const matchCacheSet = async (
+            kind: string,
+            key: string,
+            payload: unknown,
+          ) => {
+            await db(
+              "insert into di.match_cache(kind,query_key,payload) values($1,$2,$3) on conflict(kind,query_key) do update set payload=excluded.payload, created=now()",
+              [kind, key, payload],
+            );
+          };
+          const matches = await attachMatches(input, result, {
+            get: matchCacheGet,
+            set: matchCacheSet,
+          });
+          let tender_hits: TenderHit[] = [];
+          try {
+            tender_hits = await attachTenderHits(input, (sql, args) =>
+              db(sql, args),
+            );
+          } catch (e) {
+            result.failed.push(
+              "tender_link:" + (e instanceof Error ? e.message : "error"),
+            );
+          }
+          const bundesanzeiger = await attachBundesanzeiger(input, result);
           await db(
             `with done as (update di.jobs set state='completed',result=$2,digest=$3 where id=$1 returning id) select graphile_worker.add_job('notify',json_build_object('id',id,'state','completed'),max_attempts:=5) from done where $4::boolean`,
             [
               id,
               {
                 ...result,
+                matches: Object.keys(matches).length ? matches : undefined,
+                tender_hits: tender_hits.length ? tender_hits : undefined,
+                bundesanzeiger,
                 changed,
                 change_detail,
                 analysis,

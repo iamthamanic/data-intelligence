@@ -37,6 +37,10 @@ export type StatusPayload = {
     gleif: IntegrationFlag;
     overture: IntegrationFlag;
     nominatim: IntegrationFlag;
+    match_auto: IntegrationFlag;
+    register: IntegrationFlag;
+    bundesanzeiger: IntegrationFlag;
+    tender_link: IntegrationFlag;
   };
 };
 
@@ -62,6 +66,13 @@ export function buildStatus(
   const nominatimUrl =
     env.NOMINATIM_URL?.trim() ||
     "https://nominatim.openstreetmap.org/search";
+  const registerUrl = env.REGISTER_API_URL?.trim();
+  const registerOn =
+    Boolean(registerUrl) && env.REGISTER_LOOKUP !== "0";
+  const baUrl = env.BUNDESANZEIGER_URL?.trim();
+  const baOn = env.BUNDESANZEIGER_ENABLE === "1" && Boolean(baUrl);
+  const matchAuto =
+    env.MATCH_AUTO === "1" || env.MATCH_AUTO === "true";
   const cap = Number(env.AI_MONTHLY_CALLS || 0) || 0;
 
   return {
@@ -111,6 +122,32 @@ export function buildStatus(
         note: overtureUrl
           ? "Fallback wenn Overture fehlschlägt"
           : "Standard-Fallback für Orts-Matching",
+      },
+      match_auto: {
+        configured: matchAuto,
+        note: matchAuto
+          ? "Nach Anreicherung LEI/Places anhängen (MATCH_AUTO)"
+          : "Aus — nur manuell über POST /v1/match/*",
+      },
+      register: {
+        configured: registerOn,
+        hostname: safeHostname(registerUrl),
+        disabled: !registerOn,
+        note: registerOn
+          ? "Lizenzierte/eigene Register-API"
+          : "Kein freier Register-API — siehe docs/SOURCES-B2B.md",
+      },
+      bundesanzeiger: {
+        configured: baOn,
+        hostname: safeHostname(baUrl),
+        disabled: !baOn,
+        note: baOn
+          ? "Env-Feed/API aktiv (Timeout/Size-Limits)"
+          : "Stub — BUNDESANZEIGER_ENABLE=1 + URL nötig",
+      },
+      tender_link: {
+        configured: true,
+        note: "Lokale di.tenders-Treffer → tender_hits (kein Scrape)",
       },
     },
   };

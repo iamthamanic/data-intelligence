@@ -131,8 +131,10 @@ Monitors und Webhooks: siehe Abschnitte oben. Kurzüberblick:
 | POST /match/places | Orts-/Firmenkandidaten: Overture (`OVERTURE_URL`) oder Nominatim-Fallback. |
 | POST /discoveries | `{"query":"Tiefbau Berlin"}`. Erfordert eigene SearXNG-Instanz mit aktiviertem JSON und `SEARCH_URL`. Gibt unbestätigte Kandidaten zurück. |
 | GET /usage | Reservierte Aufrufe und gemeldete Tokens für den laufenden DB-Kalendermonat. |
-| GET /status | Operator-Flags: welche Integrationen konfiguriert sind (Booleans + Hostnames, keine Secrets). |
+| GET /status | Operator-Flags: Integrationen inkl. Phase-4 (`match_auto`, `register`, `bundesanzeiger`, `tender_link`) — Booleans + Hostnames, keine Secrets. |
 | GET /monitors | Liste der gespeicherten Monitore (`id`, `request`). |
+
+Phase-4-Ergänzungen am Enrichment-Ergebnis (Vorschläge): bei `MATCH_AUTO=1` → `matches.lei` / `matches.places`; immer lokal → `tender_hits` aus `di.tenders`; optional Register/Bundesanzeiger über Env. Details: [docs/SOURCES-B2B.md](docs/SOURCES-B2B.md), [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## KI und Kosten
 

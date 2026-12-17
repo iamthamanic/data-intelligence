@@ -90,6 +90,22 @@ docker compose --profile changedetection up -d
 
 Matching endpoints need no compose profile: `POST /v1/match/lei` (GLEIF public) and `POST /v1/match/places` (`OVERTURE_URL` or Nominatim). See [.env.example](../.env.example).
 
+Phase 4 supplements (optional):
+
+```bash
+# Attach LEI + places to enrichment results (non-blocking side channel)
+MATCH_AUTO=1
+
+# Only if you have a licensed/self-hosted register search API:
+# REGISTER_API_URL=https://…   REGISTER_API_TOKEN=…
+
+# Only if you have a permitted Bundesanzeiger RSS/JSON feed:
+# BUNDESANZEIGER_ENABLE=1
+# BUNDESANZEIGER_URL=https://…
+```
+
+B2B source policy (what we fetch / don’t): [SOURCES-B2B.md](SOURCES-B2B.md).
+
 Business Ultra wiring: [BUSINESS_ULTRA.md](BUSINESS_ULTRA.md).
 
 ## Verify locally

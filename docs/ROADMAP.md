@@ -23,7 +23,21 @@ Default `docker compose up` stays light (profiles off). Env reference: [`.env.ex
 - Wire into Business Ultra `apps/api` with `DI_BASE_URL` + `DI_API_KEY` (server-side only).
 - Public URL only behind TLS proxy; local pilot: `http://127.0.0.1:<API_PUBLISH_PORT>`.
 
+## Phase 4 — B2B enrichment supplements (done)
+
+Quellenpolitik: [SOURCES-B2B.md](SOURCES-B2B.md). Alles nur Firmen-Vorschläge, nie Stammdaten-Overwrite.
+
+| Item | Status | Notes |
+|---|---|---|
+| **GLEIF / Places am Job** | Done | `MATCH_AUTO=1` hängt `matches.lei` / `matches.places` nicht-blockierend an Enrichment-Ergebnisse. Endpoints `POST /v1/match/*` unverändert. |
+| **Register / Handelsregister** | Stub + Interface | Kein freier öffentlicher Maschinen-API. `src/sources/register.ts` + optional `REGISTER_API_URL`. |
+| **Tender ↔ Firma** | Done | Lokale `di.tenders`-Suche → `tender_hits` (ocid, title, date, score). |
+| **Karriere / Presse-Signale** | Done | JobPosting-JSON-LD, Headlines auf Deep-Pages, `meta.job_count` / press quotes; Status `candidate`. |
+| **Bundesanzeiger** | Stub + optional | `src/sources/bundesanzeiger.ts`; `BUNDESANZEIGER_ENABLE=1` + URL mit Timeout/Size-Limits. |
+| **Docs / Status / UI** | Done | `SOURCES-B2B.md`, Roadmap, `GET /v1/status` Flags, Ops-Console DE-Texte für `matches` / `tender_hits`. |
+
 ## Later / ops
 
 - Backups, retention, monitoring, key rotation, egress firewall before real customer data.
 - No multi-tenant SaaS rewrite, no Next.js rewrite, no Stripe in this appliance.
+- Plug licensed register/Bundesanzeiger backends into the Phase-4 adapters when contracts exist.

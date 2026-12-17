@@ -1031,8 +1031,10 @@
             <h3>Noch kein Ergebnis</h3>
             <p>
               Nach Abschluss erscheinen Abschnitte wie <code>facts</code>,
-              <code>signals</code>, <code>sources</code> und ggf. <code>failed</code>.
-              Behandeln Sie alles als Vorschlag - prüfen Sie vor Übernahme in Stammdaten.
+              <code>signals</code>, optional <code>matches</code> (LEI/Orte bei
+              <code>MATCH_AUTO</code>), <code>tender_hits</code> (lokale Vergaben),
+              <code>sources</code> und ggf. <code>failed</code>. Alles sind
+              Vorschläge mit Quellen-URL — niemals ungeprüft in Stammdaten übernehmen.
             </p>
           </div>
           <pre class="out empty" id="enrich-raw" hidden></pre>
@@ -1572,6 +1574,10 @@
             gleif: "GLEIF LEI",
             overture: "Overture Places",
             nominatim: "Nominatim",
+            match_auto: "Match auto (LEI/Places)",
+            register: "Handelsregister",
+            bundesanzeiger: "Bundesanzeiger",
+            tender_link: "Vergabe-Link (lokal)",
           };
           const entries = Object.entries(integrations || {});
           if (!entries.length) {
@@ -1671,6 +1677,9 @@
             "segments",
             "signals",
             "opportunities",
+            "matches",
+            "tender_hits",
+            "bundesanzeiger",
             "sources",
             "failed",
             "analysis",
@@ -1683,6 +1692,11 @@
             segments: "Segmente",
             signals: "Signale",
             opportunities: "Chancen",
+            matches:
+              "Identitäts-Vorschläge (LEI / Orte / Register) — nie Stammdaten",
+            tender_hits:
+              "Lokale Vergabe-Treffer (Name/Domain in di.tenders)",
+            bundesanzeiger: "Bundesanzeiger (optional, Kandidaten)",
             sources: "Quellen",
             failed: "Fehlgeschlagen",
             analysis: "Analyse (KI)",
