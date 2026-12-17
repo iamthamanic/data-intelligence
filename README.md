@@ -1,47 +1,100 @@
 # Data Intelligence
 
-Selbst hostbare REST-API für deutsche B2B-Firmenprofile, Marketingsegmente und Vertriebsindikatoren. Version 0.1 ist ein Pilot für einen einzelnen vertrauenswürdigen Betreiber (**Appliance**, kein Multi-Tenant-SaaS). PostgreSQL speichert alle Ergebnisse. Externe KI ist standardmäßig aus.
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/node-24%2B-green.svg)](https://nodejs.org/)
+[![Docker](https://img.shields.io/badge/docker-compose-2496ED.svg)](compose.yaml)
+[![API](https://img.shields.io/badge/API-REST%20%2F%20v1-111827.svg)](#crm--erp-anbindung)
 
-Phase-1-Ziel und Vertrag: [docs/PRD-PHASE1.md](docs/PRD-PHASE1.md). Kurzanleitung: [docs/SETUP.md](docs/SETUP.md). Spätere Ausbaustufen: [docs/ROADMAP.md](docs/ROADMAP.md). Alle Variablen: [.env.example](.env.example).
+Selbst hostbare **REST-API** für deutsche B2B-Firmenprofile, Marketingsegmente und Vertriebsindikatoren.
 
-## Start mit Docker Compose (empfohlen)
+| | |
+|---|---|
+| **Modell** | Appliance für einen vertrauenswürdigen Betreiber (kein Multi-Tenant-SaaS) |
+| **Speicher** | PostgreSQL (`di` + `graphile_worker`) |
+| **Auth** | Gemeinsamer Bearer-`API_KEY` (≥32 Zeichen) auf allen `/v1/*`-Routen |
+| **UI** | Ops-Console unter `/` · Swagger unter `/docs/` |
+| **Stand** | Phasen 1–4 implementiert · externe KI standardmäßig aus |
+
+**Docs:** [SETUP](docs/SETUP.md) · [PRD Phase 1](docs/PRD-PHASE1.md) · [Roadmap](docs/ROADMAP.md) · [Quellen B2B](docs/SOURCES-B2B.md) · [Business Ultra](docs/BUSINESS_ULTRA.md) · [UI Styleguide](docs/UI_STYLEGUIDE.md) · [`.env.example`](.env.example)
+
+---
+
+## Schnellstart
 
 ```bash
-./scripts/setup.sh
+./scripts/setup.sh                 # legt .env an (API_KEY + DB_PASSWORD), weicht Port aus falls 8080 belegt
 docker compose up -d --build
-# Port kommt aus .env (API_PUBLISH_PORT, Standard 8080; setup.sh weicht auf 18080 aus wenn 8080 belegt ist)
 curl -sS "http://127.0.0.1:${API_PUBLISH_PORT:-8080}/health"
 ```
 
-- **Ops-Console (Admin-UI):** `http://127.0.0.1:<API_PUBLISH_PORT>/` — Anreicherung, Batch, Monitore, Listen, Umsatz, Vergaben, Entdeckungen, Match, Dashboard und Einstellungen. API-Key einmal eingeben (nur `sessionStorage`); dauerhafte Secrets bleiben in Server-`.env`.
-- Swagger / OpenAPI: `/docs/`, `/docs/json`
-- Health: `GET /health` (ohne Auth)
-- Operator-Status (ohne Secrets): `GET /v1/status` (Bearer)
+| Oberfläche | URL |
+|---|---|
+| **Ops-Console** (Anreicherung, Batch, Monitore, Listen, Umsatz, Vergaben, Match, Dashboard) | `http://127.0.0.1:<PORT>/` |
+| Swagger / OpenAPI | `/docs/` · `/docs/json` |
+| Health (ohne Auth) | `GET /health` → `{"ok":true}` |
+| Operator-Status (Bearer, keine Secrets) | `GET /v1/status` |
 
-Standard: Compose veröffentlicht nur am **Loopback** (`API_PUBLISH_HOST=127.0.0.1`, Port `API_PUBLISH_PORT`). Im Container lauscht die API auf `HOST=0.0.0.0` (Docker-Default). Der API-Key aus `.env` gehört in vertrauenswürdige Server-Clients und die lokale Ops-Console hinter demselben Trust-Boundary — nie in öffentliche Browser-/Mobile-Apps.
+API-Key einmal in der Console eingeben (nur `sessionStorage`). Dauerhafte Secrets bleiben in der Server-`.env`.
 
-### Öffentliche URL (sicher)
+Compose veröffentlicht standardmäßig nur am **Loopback** (`API_PUBLISH_HOST=127.0.0.1`). Im Container: `HOST=0.0.0.0`. Den Key nur in Server-Clients und der lokalen Console hinter derselben Trust-Boundary nutzen — nie in öffentlichen Browser-/Mobile-Apps.
 
-1. Reverse Proxy mit TLS (Caddy, nginx, Traefik) oder privater Tunnel (z. B. Tailscale / Cloudflare Tunnel) auf `127.0.0.1:8080` legen — siehe [docs/SETUP.md](docs/SETUP.md).
-2. API-Port **nicht** roh ins Internet binden. Nur wenn der Proxy auf einem **anderen** Host liegt: `API_PUBLISH_HOST=0.0.0.0` in `.env`, Firewall auf den Proxy beschränken, TLS + API-Key behalten.
-3. Rate-Limit und Auth bleiben serverseitig (gemeinsamer Bearer-Key).
+<details>
+<summary><strong>Öffentliche URL (TLS)</strong></summary>
 
-### Bare Node + PostgreSQL
+1. Reverse Proxy mit TLS (Caddy, nginx, Traefik) oder privater Tunnel (Tailscale / Cloudflare Tunnel) auf `127.0.0.1:<API_PUBLISH_PORT>` — siehe [docs/SETUP.md](docs/SETUP.md).
+2. API-Port **nicht** roh ins Internet binden. Nur wenn der Proxy auf einem **anderen** Host liegt: `API_PUBLISH_HOST=0.0.0.0`, Firewall auf den Proxy beschränken, TLS + API-Key behalten.
+3. Rate-Limit und Auth bleiben serverseitig.
 
-Node.js 24 und eine eigene PostgreSQL-Datenbank. `DATABASE_URL` und `API_KEY` (mindestens 32 Zeichen) setzen, dann:
+</details>
+
+<details>
+<summary><strong>Bare Node + PostgreSQL</strong></summary>
+
+Node.js 24 und eigene PostgreSQL-DB. `DATABASE_URL` und `API_KEY` (≥32 Zeichen) setzen:
 
 ```bash
-npm ci
-npm start
+npm ci && npm start
 ```
 
-Der DB-Benutzer muss die Schemata `di` und `graphile_worker` anlegen dürfen. Für das ERP eine separate Datenbank mit eigenem Benutzer auf demselben Cluster vorsehen. Compose startet auch bei einer externen `DATABASE_URL` den eingebauten DB-Dienst (Volume bleibt). Die Engine schreibt keine ERP-Stammtabellen.
+Der DB-Benutzer muss die Schemata `di` und `graphile_worker` anlegen dürfen. Für das ERP eine separate Datenbank mit eigenem Benutzer auf demselben Cluster vorsehen. Compose startet auch bei externer `DATABASE_URL` den eingebauten DB-Dienst (Volume bleibt). Die Engine schreibt **keine** ERP-Stammtabellen.
 
-## CRM / ERP-Anbindung (Copy-Paste)
+</details>
 
-Der ERP-/CRM-Server sendet eine **bestätigte** HTTPS-Firmenwebsite und eine stabile `external_id`. Für mehrere Kontakte derselben Firma dieselbe ID verwenden und den Auftrag einmal pro Firma auslösen. Keine automatische Identitätsprüfung. Im Beispiel eigene Ziel-URL und Firmennamen einsetzen. Die Domain `.example` liefert absichtlich keine Live-Daten.
+---
 
-### 1. Enrichment starten
+## CRM / ERP-Anbindung
+
+Der ERP-/CRM-Server sendet eine **bestätigte** HTTPS-Firmenwebsite und eine stabile `external_id`. Mehrere Kontakte derselben Firma → dieselbe ID, Auftrag einmal pro Firma. Keine automatische Identitätsprüfung. Ergebnisse sind **Vorschläge** — nie Stammdaten überschreiben.
+
+```mermaid
+sequenceDiagram
+  participant ERP as CRM / ERP
+  participant API as Data Intelligence
+  participant W as Worker
+  ERP->>API: POST /v1/enrichments<br/>Bearer + Idempotency-Key
+  API-->>ERP: 202 { id }
+  loop Poll oder Webhook
+    ERP->>API: GET /v1/jobs/{id}
+    API-->>ERP: state + result
+  end
+  ERP->>API: GET /v1/companies/{external_id}
+  API-->>ERP: letztes completed Profil
+```
+
+### Auth & Header (jeder `/v1/*`-Call)
+
+```http
+Authorization: Bearer <API_KEY>
+Idempotency-Key: <stabiler-schlüssel>   # Pflicht sinnvoll bei enrich + batch
+Content-Type: application/json
+```
+
+| Header | Regel |
+|---|---|
+| `Authorization` | `Bearer` + Wert aus `.env` → `API_KEY` |
+| `Idempotency-Key` | Unverändert → kein Doppelauftrag. Geänderte Body-Daten mit gleichem Key → **409** `idempotency_conflict`. Neue Recherche → neuer Key. |
+
+### 1 · Enrichment starten
 
 ```bash
 export API_KEY="$(grep '^API_KEY=' .env | cut -d= -f2-)"
@@ -51,41 +104,68 @@ curl -sS "$BASE/v1/enrichments" \
   -H "Authorization: Bearer $API_KEY" \
   -H 'Idempotency-Key: erp-42-v1' \
   -H 'Content-Type: application/json' \
-  -d '{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"deep","ai_enabled":false}'
+  -d '{
+    "external_id": "42",
+    "company_name": "Beispiel GmbH",
+    "website": "https://firma.example",
+    "profile": "deep",
+    "ai_enabled": false
+  }'
 ```
 
-Antwort **202**: `{"id":"<job-uuid>"}`.
+Antwort **202**: `{"id":"<job-uuid>"}`. Die Domain `.example` liefert absichtlich keine Live-Daten.
 
-### 2. Job pollen
+| `profile` | Max. Seiten (inkl. Start) | Fokus |
+|---|---:|---|
+| `basic` | 2 | Startseite + erster passender Link (bevorzugt Impressum) |
+| `full` | 4 | + Kontakt, Leistungen |
+| `deep` | 7 | + Projekte, Presse, Standorte, Karriere, Preise |
+
+### 2 · Job pollen
 
 ```bash
 JOB_ID=<job-uuid>
 curl -sS "$BASE/v1/jobs/$JOB_ID" -H "Authorization: Bearer $API_KEY"
 ```
 
-`state` ist `queued` → `running` / `retrying` → `completed` oder `failed`. Bei `completed` enthält `result` die Felder `facts`, `segments`, `signals`, `opportunities`, `sources`, `failed`, `changed`, `analysis` und `checked_at`. Einträge in `failed` kennzeichnen Teilergebnisse.
+`state`: `queued` → `running` / `retrying` → `completed` | `failed`.
 
-### 3. Letztes Firmenprofil
+Bei `completed` enthält `result` u. a.:
+
+| Feld | Bedeutung |
+|---|---|
+| `facts`, `segments`, `signals`, `opportunities`, `sources` | Kernergebnis |
+| `failed`, `changed`, `analysis`, `checked_at` | Teilergebnisse / Diff / optionale KI |
+| `change_detail` | optional, wenn ChangeDetection aktiv |
+| `matches.lei` / `matches.places` | wenn `MATCH_AUTO=1` |
+| `tender_hits` | lokale Vergaben-Treffer aus `di.tenders` |
+
+Einträge in `failed` kennzeichnen Teilergebnisse (Job kann trotzdem `completed` sein).
+
+### 3 · Letztes Firmenprofil
 
 ```bash
 curl -sS "$BASE/v1/companies/42" -H "Authorization: Bearer $API_KEY"
 ```
 
-Fehlende Fakten bleiben ausgespart. Widersprüche stehen als mehrere Werte mit URL im selben Feld. Kein automatisches Überschreiben bestätigter Stammdaten im ERP.
+Fehlende Fakten bleiben ausgespart. Widersprüche = mehrere Werte mit URL im selben Feld. Kein automatisches Überschreiben bestätigter ERP-Stammdaten.
 
-### 4. Batch (1–100, nacheinander, nicht atomar)
+### 4 · Batch (1–100, nacheinander, nicht atomar)
 
 ```bash
 curl -sS "$BASE/v1/batch-enrichments" \
   -H "Authorization: Bearer $API_KEY" \
   -H 'Idempotency-Key: erp-batch-1' \
   -H 'Content-Type: application/json' \
-  -d '[{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"full"},{"external_id":"43","company_name":"Andere AG","website":"https://andere.example","profile":"basic"}]'
+  -d '[
+    {"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"full"},
+    {"external_id":"43","company_name":"Andere AG","website":"https://andere.example","profile":"basic"}
+  ]'
 ```
 
 Antwort **202**: `{"ids":["…","…"]}`. Bei Wiederholung dieselbe Reihenfolge und denselben Batch-Schlüssel verwenden.
 
-### 5. Monitor (täglicher Abruf 05:00 UTC)
+### 5 · Monitor (täglicher Abruf 05:00 UTC)
 
 ```bash
 curl -sS "$BASE/v1/monitors" \
@@ -93,84 +173,136 @@ curl -sS "$BASE/v1/monitors" \
   -H 'Content-Type: application/json' \
   -d '{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"full"}'
 
+curl -sS "$BASE/v1/monitors" -H "Authorization: Bearer $API_KEY"   # Liste
 curl -sS -X DELETE "$BASE/v1/monitors/42" -H "Authorization: Bearer $API_KEY"
 ```
 
 Erneutes `POST` ersetzt die Konfiguration für dieselbe `external_id`.
 
-### 6. Webhooks (optional)
+### 6 · Webhooks (optional)
 
-In `.env`: `WEBHOOK_URL` (HTTPS) und `WEBHOOK_SECRET` (≥32 Zeichen). Bei Abschluss: `POST` mit `{"id","state"}`; Header `X-DI-Timestamp` (ms) und `X-DI-Signature` = hex HMAC-SHA256 über `timestamp + "." + rawBody`. Zeitfenster und Signatur prüfen, doppelte Job-IDs ignorieren, Ergebnis per `GET /v1/jobs/{id}` laden. Bis zu fünf Zustellversuche. Fehlgeschlagene Recherchen per Polling abfragen.
+In `.env`: `WEBHOOK_URL` (HTTPS) und `WEBHOOK_SECRET` (≥32 Zeichen).
 
-### Idempotenz
-
-Unveränderter `Idempotency-Key` verhindert doppelte Einzelaufträge. Bei geänderten Daten mit demselben Schlüssel folgt **409**. Für eine neue Recherche neuen Schlüssel verwenden.
-
-| Profil | Maximale Seitenzahl inkl. Startseite | Erhebung |
-|---|---:|---|
-| basic | 2 | Startseite und erster passender Link, bevorzugt Impressum |
-| full | 4 | zusätzlich Kontakt und Leistungen |
-| deep | 7 | auch Projekte, Presse, Standorte, Karriere und Preise |
-
-Der integrierte Parser liest statisches UTF-8-HTML über HTTPS bis 2 MB pro Seite, JSON-LD, mailto, tel und Registerhinweise. Er folgt nur ausgewählten Links derselben Origin und bis zu drei Weiterleitungen derselben Domain einschließlich www. Nur zugelassene Quellen verwenden. Keine automatische Prüfung von Nutzungsbedingungen oder robots.txt. Ein optionales Feld feed verarbeitet bis zu 15 RSS- oder Atom-Titel. Signale sind Schlüsselworttreffer. Auch alte Meldungen oder verneinte Aussagen können Treffer sein. Vertriebschancen sind regelbasierte Hypothesen. Die deutschen Regeln liegen in src/research.ts.
-
-## Weitere Endpunkte
-
-Monitors und Webhooks: siehe Abschnitte oben. Kurzüberblick:
-
-| Route unter /v1 | Funktion |
+| | |
 |---|---|
-| GET /signals, /segments, /opportunities, /competitors | Letzte erfolgreiche Profile, je 100 ab offset. Für Wettbewerber `competitor=true` setzen. `changed` vergleicht den Seiteninhalt mit der letzten identischen Anfrage. Es gibt keine quellenübergreifende Ereignishistorie. |
-| POST /events | Umsatz in Cent, z. B. `{"event_id":"o-1","external_id":"42","day":"2026-12-01","service":"HVZ","cents":12500}`. Wiederholte ID wird ignoriert. |
-| GET /revenue | Letzte 30 Tage gegen vorherige 30 Tage. `review_decline` bei über 50 Prozent Rückgang. Maximal 500 Firmen. |
-| POST /tenders/import | OCDS-Paket mit `releases`. Dubletten anhand `ocid` und `id`. Ungültige Einzelmeldungen werden übersprungen. |
-| GET /tenders?q=Tiefbau | Bis zu 100 lokale Vergaben. |
-| POST /tenders/de | Deutscher Tagesimport mit `{"day":"2026-12-01"}`. Strukturierte Fehler (`error`/`message`). `DE_ACCEPT` optional. |
-| POST /tenders/ted | TED-Suche mit `{"query":"CY=DE"}`. Validierung und klare HTTP-Fehler. Kein lokaler Import. |
-| POST /match/lei | GLEIF-LEI-Vorschläge aus Name (+ Land/Stadt). Öffentliche API, Cache 7 Tage. |
-| POST /match/places | Orts-/Firmenkandidaten: Overture (`OVERTURE_URL`) oder Nominatim-Fallback. |
-| POST /discoveries | `{"query":"Tiefbau Berlin"}`. Erfordert eigene SearXNG-Instanz mit aktiviertem JSON und `SEARCH_URL`. Gibt unbestätigte Kandidaten zurück. |
-| GET /usage | Reservierte Aufrufe und gemeldete Tokens für den laufenden DB-Kalendermonat. |
-| GET /status | Operator-Flags: Integrationen inkl. Phase-4 (`match_auto`, `register`, `bundesanzeiger`, `tender_link`) — Booleans + Hostnames, keine Secrets. |
-| GET /monitors | Liste der gespeicherten Monitore (`id`, `request`). |
+| Payload | `POST` → `{"id","state"}` |
+| Header | `X-DI-Timestamp` (ms), `X-DI-Signature` = hex HMAC-SHA256 über `timestamp + "." + rawBody` |
+| Client | Zeitfenster + Signatur prüfen, doppelte Job-IDs ignorieren, Ergebnis per `GET /v1/jobs/{id}` laden |
+| Zustellung | bis zu fünf Versuche; fehlgeschlagene Recherchen per Polling abfragen |
 
-Phase-4-Ergänzungen am Enrichment-Ergebnis (Vorschläge): bei `MATCH_AUTO=1` → `matches.lei` / `matches.places`; immer lokal → `tender_hits` aus `di.tenders`; optional Register/Bundesanzeiger über Env. Details: [docs/SOURCES-B2B.md](docs/SOURCES-B2B.md), [docs/ROADMAP.md](docs/ROADMAP.md).
+### Parser-Hinweise (kurz)
 
-## KI und Kosten
+Statisches UTF-8-HTML über HTTPS (bis 2 MB/Seite), JSON-LD, mailto, tel, Registerhinweise. Nur Links derselben Origin; bis zu drei Redirects derselben Domain inkl. www. Optionales Feld `feed`: bis zu 15 RSS-/Atom-Titel. Signale = Schlüsselworttreffer (auch alte/verneinte Meldungen möglich). Chancen = regelbasierte Hypothesen (`src/research.ts`). Keine automatische robots.txt-/ToS-Prüfung.
 
-AI_URL ist die vollständige URL eines kompatiblen Chat-Completions-Endpunkts. AI_MODEL, AI_KEY und AI_MONTHLY_CALLS setzen. Die letzte Variable begrenzt Aufrufe, keine Geldbeträge. Nur bei ai_enabled=true wird ein gekürzter Auszug der Startseite übertragen. Einfache Maskierung für E-Mail und Nummern ersetzt keine Datenschutzprüfung. Bei gleicher Anfrage und unverändertem Inhalt wird eine vorhandene Analyse wiederverwendet. Der Beleg muss im übertragenen Text vorkommen. Seine sachliche Aussagekraft muss ein Mensch prüfen.
+---
 
-Der optionale Modelltest kostet vier Anfragen je Modell außerhalb des Worker-Limits. Mit gesetzten AI_URL und AI_KEY über BENCH_MODELS=modellA,modellB node src/benchmark.ts ausführen. Vier synthetische Branchenfälle prüfen Format, Textbeleg, Branchentreffer und Laufzeit. Kein Beleg für produktive Modellqualität.
+## API-Überblick `/v1`
 
-## Entwicklung und Freigabe
+| Methode | Route | Funktion |
+|---|---|---|
+| `POST` | `/enrichments` | Einzelauftrag → **202** `{id}` |
+| `POST` | `/batch-enrichments` | 1–100 Aufträge → **202** `{ids}` |
+| `GET` | `/jobs/:id` | Job-Status + `result` |
+| `GET` | `/companies/:id` | Letztes `completed` für `external_id` |
+| `POST` / `GET` / `DELETE` | `/monitors` · `/monitors/:id` | Tägliche Re-Anreicherung |
+| `GET` | `/status` | Operator-Flags (Integrationen, Hostnames — keine Secrets) |
+| `GET` | `/usage` | Reservierte AI-Aufrufe / Tokens (DB-Kalendermonat) |
+| `GET` | `/signals` · `/segments` · `/opportunities` · `/competitors` | Letzte erfolgreiche Profile (je 100 ab `offset`) |
+| `POST` | `/events` | Umsatz in Cent (`event_id`, `external_id`, `day`, `service`, `cents`) |
+| `GET` | `/revenue` | 30 vs. 30 Tage; `review_decline` bei >50 % Rückgang |
+| `POST` | `/tenders/import` | OCDS-Paket `releases` |
+| `GET` | `/tenders?q=` | Bis 100 lokale Vergaben |
+| `POST` | `/tenders/de` | Deutscher Tagesimport `{day}` |
+| `POST` | `/tenders/ted` | TED-Suche `{query}` (kein lokaler Import) |
+| `POST` | `/match/lei` | GLEIF-LEI-Vorschläge (Cache 7 Tage) |
+| `POST` | `/match/places` | Orte: `OVERTURE_URL` oder Nominatim |
+| `POST` | `/discoveries` | `{query}` — erfordert eigene SearXNG + `SEARCH_URL` |
+
+Phase-4-Ergänzungen am Enrichment-Ergebnis: bei `MATCH_AUTO=1` → `matches.*`; immer lokal → `tender_hits`; optional Register/Bundesanzeiger über Env. Details: [SOURCES-B2B.md](docs/SOURCES-B2B.md).
+
+---
+
+## Umgebung & Setup
+
+| Schritt | Befehl / Datei |
+|---|---|
+| Secrets anlegen | `./scripts/setup.sh` → schreibt `.env` mit `API_KEY` + `DB_PASSWORD` |
+| Vorlage | [`.env.example`](.env.example) — alle Variablen kommentiert |
+| Stack | `docker compose up -d --build` (`compose.yaml`) |
+| Port | `API_PUBLISH_PORT` (Default `8080`; `setup.sh` kann auf `18080` ausweichen) |
+
+### Wichtige Variablen
+
+| Variable | Pflicht | Zweck |
+|---|---|---|
+| `API_KEY` | ja | Bearer für `/v1/*` (≥32 Zeichen) |
+| `DB_PASSWORD` | ja (Compose) | Passwort des Bundle-Postgres |
+| `HOST` / `API_PUBLISH_HOST` / `API_PUBLISH_PORT` | nein | Listen vs. Publish (Defaults siehe `.env.example`) |
+| `DATABASE_URL` | bare Node | eigene Postgres-URL |
+| `AI_URL` / `AI_KEY` / `AI_MODEL` / `AI_MONTHLY_CALLS` | nein | OpenAI-kompatible Chat-Completions |
+| `WEBHOOK_URL` / `WEBHOOK_SECRET` | nein | Completion-Webhooks (beide zusammen) |
+| `SEARCH_URL` | nein | SearXNG-Base für Discoveries |
+| `MATCH_AUTO` | nein | `1` = LEI + Places am Enrichment-Ergebnis |
+| `CRAWL4AI_*` / `CHANGEDETECTION_*` | nein | optionale Compose-Profiles |
+| `REGISTER_API_URL` / `BUNDESANZEIGER_*` | nein | Phase-4-Stubs / lizenzierte Feeds |
+
+---
+
+## KI (optional)
+
+`AI_URL` = vollständige URL eines **OpenAI-kompatiblen** Chat-Completions-Endpunkts. Dazu `AI_MODEL`, `AI_KEY`, `AI_MONTHLY_CALLS` (Aufruf-Limit, keine Geldbeträge). Nur bei `ai_enabled: true` wird ein gekürzter Startseiten-Auszug übertragen. Bei gleicher Anfrage und unverändertem Inhalt wird eine vorhandene Analyse wiederverwendet. Belege müssen im Text vorkommen — sachliche Prüfung bleibt beim Menschen.
 
 ```bash
-npm ci
-npm run check   # oder: npm run lint (gleiche Typecheck-Prüfung)
-npm test
-TEST_DATABASE_URL=postgres://user:password@localhost:5432/di_test npm test
+# optionaler Modelltest (4 Anfragen/Modell, außerhalb Worker-Limit)
+BENCH_MODELS=modellA,modellB node src/benchmark.ts
 ```
 
-Nur eine isolierte leere Testdatenbank verwenden. Der Integrationstest legt Tabellen an, startet einen Worker und lässt Testdaten zurück. Ohne `TEST_DATABASE_URL` wird er übersprungen. Lokaler Nachweis mit Node 24, PostgreSQL 19 und statischen Testseiten. Der Test verwendet keine kostenpflichtigen Dienste.
+---
 
-Vor dem Pilotbetrieb Compose mit PostgreSQL 17, externe Quellen, Berechtigungen, Egress-Firewall und Webhooks prüfen. Die lokale API hat einen gemeinsamen Schlüssel und keine Mandantentrennung. Aufträge und Ergebnisse bleiben gespeichert. Löschfristen, Backups, Überwachung und Schlüsselrotation vor der Verarbeitung echter Kundendaten einrichten. Kein Lasttest für große Bestände. Die Ops-Console unter `/` ist die Betriebsoberfläche für den Appliance-Betreiber (siehe [docs/UI_STYLEGUIDE.md](docs/UI_STYLEGUIDE.md)).
+## Optionale Dienste (Compose Profiles)
 
-### Optionale Phase-2-Dienste
-
-Standard-Compose bleibt schlank. Profile nur bei Bedarf:
+Standard-Compose bleibt schlank:
 
 ```bash
 # JS-Rendering
 docker compose --profile crawl4ai up -d
-# in .env: CRAWL4AI_URL=http://crawl4ai:11235  (oder http://127.0.0.1:11235)
+# .env: CRAWL4AI_URL=http://crawl4ai:11235  (oder http://127.0.0.1:11235)
 
 # ChangeDetection.io
 docker compose --profile changedetection up -d
-# in .env: CHANGEDETECTION_URL=http://changedetection:5000  (+ CHANGEDETECTION_API_KEY)
+# .env: CHANGEDETECTION_URL=http://changedetection:5000  (+ CHANGEDETECTION_API_KEY)
 ```
 
-GLEIF braucht keine Extra-Container. Overture Places: eigene Search-API unter `OVERTURE_URL`, sonst Nominatim-Fallback. Details: [docs/ROADMAP.md](docs/ROADMAP.md), [docs/SETUP.md](docs/SETUP.md), [.env.example](.env.example).
+GLEIF braucht keine Extra-Container. Overture Places: eigene Search-API unter `OVERTURE_URL`, sonst Nominatim-Fallback.
 
-Business Ultra als erster Client: [docs/BUSINESS_ULTRA.md](docs/BUSINESS_ULTRA.md), Beispiel `examples/business-ultra-client.ts`.
+```bash
+# Phase 4: LEI + Places ans Enrichment hängen
+MATCH_AUTO=1
+```
+
+---
+
+## Business Ultra
+
+Erster Client-Pilot: [docs/BUSINESS_ULTRA.md](docs/BUSINESS_ULTRA.md) · Beispiel `examples/business-ultra-client.ts`.
+
+Server-seitig `DI_BASE_URL` + `DI_API_KEY` setzen (nie im Browser-Bundle). Vertrag = dieselben Enrich → Poll → Company-Schritte wie oben.
+
+---
+
+## Entwicklung
+
+```bash
+npm ci
+npm run check    # Typecheck (identisch zu npm run lint)
+npm test
+TEST_DATABASE_URL=postgres://user:password@localhost:5432/di_test npm test
+```
+
+Nur isolierte leere Testdatenbank. Ohne `TEST_DATABASE_URL` wird der Integrationstest übersprungen. Lokaler Nachweis: Node 24, PostgreSQL 17+, statische Testseiten — keine kostenpflichtigen Dienste.
+
+Vor Pilotbetrieb: Compose, externe Quellen, Berechtigungen, Egress-Firewall, Webhooks, Löschfristen, Backups, Schlüsselrotation. Ops-Console unter `/` ist die Betriebsoberfläche ([UI Styleguide](docs/UI_STYLEGUIDE.md)).
+
+---
 
 Apache-2.0 für den Projektcode. Abhängigkeiten und fremde Daten unterliegen ihren eigenen Lizenzen.
