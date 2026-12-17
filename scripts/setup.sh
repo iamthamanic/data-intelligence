@@ -126,11 +126,11 @@ cat <<EOF
 ╠══════════════════════════════════════════════════════════════╣
 ║  Nächste 3 Klicks                                            ║
 ║  1) Browser öffnen → Adresse oben einfügen                   ║
-║  2) API-Key aus der Datei .env einfügen → „Console öffnen“   ║
-║  3) Menü „Anreicherung“ → erste Firma starten                ║
+║  2) Assistent: API-Key aus .env einfügen → Verbindungstest   ║
+║  3) Erste Firma anreichern (oder Menü „Anreichern“)          ║
 ╠══════════════════════════════════════════════════════════════╣
 ║  Anleitung ohne Technik-Jargon:  docs/EINRICHTUNG.md         ║
-║  CRM später: Make / Zapier / n8n → siehe Ops-UI „CRM“        ║
+║  CRM später: Make / Zapier / n8n → Ops-UI „CRM“ (Assistent)  ║
 ║  Optional später: Crawl4AI / ChangeDetection (Compose-Profile)║
 ╚══════════════════════════════════════════════════════════════╝
 

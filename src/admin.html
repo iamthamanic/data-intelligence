@@ -13,8 +13,8 @@
     <style>
       /*
         Data Intelligence Ops — Blanc Instrument
-        Precision operator console: cobalt signal on cool paper,
-        Syne brand + IBM Plex body/mono. No purple glass, no forest mud.
+        Cobalt on cool paper · Syne brand + IBM Plex.
+        Non-tech first: wizard → primary work → Erweitert.
       */
       :root {
         --bg: #e6e9ef;
@@ -121,7 +121,7 @@
         border: 0;
       }
 
-      /* —— Auth gate —— */
+      /* —— Auth / wizard gate —— */
       #gate {
         min-height: 100vh;
         display: grid;
@@ -129,13 +129,13 @@
         padding: 1.5rem;
       }
 
-      #gate[hidden],
-      #app[hidden] {
+      /* Author display rules must not defeat the hidden attribute */
+      [hidden] {
         display: none !important;
       }
 
       .gate-card {
-        width: min(440px, 100%);
+        width: min(560px, 100%);
         background: var(--surface-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
@@ -172,8 +172,8 @@
         line-height: 1.05;
       }
 
-      .gate-card > p {
-        margin: 0 0 1.35rem;
+      .gate-card > .gate-intro {
+        margin: 0 0 1.15rem;
         color: var(--muted);
         font-size: 0.94rem;
       }
@@ -191,36 +191,127 @@
         padding-left: 1.1rem;
       }
 
-      .gate-card.wide {
-        width: min(560px, 100%);
-      }
-
-      .wizard-steps {
-        display: flex;
-        flex-wrap: wrap;
+      .wiz-track {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
         gap: 0.35rem;
-        margin: 0 0 1.1rem;
+        margin: 0 0 1.25rem;
       }
 
-      .wizard-steps span {
-        font: 600 0.68rem/1 var(--mono);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        padding: 0.35rem 0.55rem;
-        border-radius: 999px;
+      .wiz-track button {
+        appearance: none;
         border: 1px solid var(--border);
-        color: var(--faint);
         background: var(--surface);
+        border-radius: var(--radius-sm);
+        padding: 0.45rem 0.25rem;
+        font: 600 0.62rem/1.2 var(--mono);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--faint);
+        cursor: default;
+        text-align: center;
       }
 
-      .wizard-steps span.on {
+      .wiz-track button.on {
         color: var(--accent-ink);
         border-color: var(--accent);
         background: var(--accent-soft);
       }
 
-      .wizard-panel[hidden] {
-        display: none !important;
+      .wiz-track button.done {
+        color: var(--ok);
+        border-color: #9ad4cc;
+        background: var(--ok-soft);
+      }
+
+      .wiz-progress {
+        height: 3px;
+        background: var(--border);
+        border-radius: 99px;
+        margin: -0.55rem 0 1.15rem;
+        overflow: hidden;
+      }
+
+      .wiz-progress > i {
+        display: block;
+        height: 100%;
+        width: 20%;
+        background: linear-gradient(90deg, var(--accent), #5b8cff);
+        border-radius: 99px;
+        transition: width 0.35s var(--ease);
+      }
+
+      .wizard-panel h2 {
+        margin: 0 0 0.5rem;
+        font-family: var(--display);
+        font-size: 1.2rem;
+        letter-spacing: -0.03em;
+        font-weight: 800;
+      }
+
+      .wizard-panel > p {
+        margin: 0 0 0.9rem;
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      .plain-list {
+        margin: 0 0 1rem;
+        padding-left: 1.15rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .plain-list li {
+        margin-bottom: 0.35rem;
+      }
+
+      .success-pulse {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        margin: 0 0 1rem;
+        padding: 0.85rem 1rem;
+        border-radius: var(--radius);
+        border: 1px solid #9ad4cc;
+        background: var(--ok-soft);
+        animation: celebrate 0.5s var(--ease);
+      }
+
+      .success-pulse .mark {
+        flex: 0 0 auto;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        background: var(--ok);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 0.95rem;
+      }
+
+      .success-pulse strong {
+        display: block;
+        color: var(--ok);
+        margin-bottom: 0.15rem;
+      }
+
+      .success-pulse p {
+        margin: 0;
+        font-size: 0.86rem;
+        color: #0b5c55;
+      }
+
+      @keyframes celebrate {
+        from {
+          opacity: 0;
+          transform: translateY(6px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
       }
 
       .warn-callout {
@@ -238,6 +329,21 @@
         margin-bottom: 0.2rem;
       }
 
+      .info-callout {
+        margin: 0 0 1rem;
+        padding: 0.75rem 0.85rem;
+        border-radius: var(--radius-sm);
+        border: 1px solid #b8c8f0;
+        background: var(--accent-soft);
+        color: var(--accent-ink);
+        font-size: 0.86rem;
+      }
+
+      .info-callout strong {
+        display: block;
+        margin-bottom: 0.2rem;
+      }
+
       .copy-block {
         position: relative;
         margin: 0.6rem 0 1rem;
@@ -246,6 +352,7 @@
       .copy-block pre {
         margin: 0;
         padding: 0.85rem 1rem;
+        padding-right: 5.5rem;
         background: #0f1219;
         color: #e8ebf0;
         border-radius: var(--radius-sm);
@@ -288,7 +395,9 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
         background: var(--surface);
-        transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+        transition:
+          border-color var(--dur) var(--ease),
+          background var(--dur) var(--ease);
       }
 
       .field textarea {
@@ -453,7 +562,9 @@
         cursor: pointer;
         font-size: 0.9rem;
         font-weight: 500;
-        transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+        transition:
+          background var(--dur) var(--ease),
+          color var(--dur) var(--ease);
       }
 
       .nav-btn:hover {
@@ -465,6 +576,42 @@
         background: var(--accent);
         color: #fff;
         font-weight: 600;
+      }
+
+      .nav-adv {
+        margin-top: 0.35rem;
+        border-top: 1px solid var(--rail-line);
+        padding-top: 0.35rem;
+      }
+
+      .nav-adv > summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 0.5rem 0.55rem;
+        font: 600 0.62rem/1 var(--mono);
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--rail-muted);
+        user-select: none;
+      }
+
+      .nav-adv > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .nav-adv > summary::after {
+        content: " ▸";
+        opacity: 0.7;
+      }
+
+      .nav-adv[open] > summary::after {
+        content: " ▾";
+      }
+
+      .nav-adv .nav-btn {
+        font-size: 0.84rem;
+        padding: 0.42rem 0.65rem;
+        color: #a8b0bf;
       }
 
       .sidebar-foot {
@@ -527,7 +674,8 @@
         .btn,
         .nav-btn,
         .chip,
-        .toast {
+        .toast,
+        .success-pulse {
           animation: none !important;
           transition: none !important;
         }
@@ -597,6 +745,15 @@
         color: var(--danger);
       }
 
+      .callout.ok {
+        background: var(--ok-soft);
+        border-color: #9ad4cc;
+      }
+
+      .callout.ok strong {
+        color: var(--ok);
+      }
+
       .callout-row {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -613,12 +770,58 @@
 
       .stat-card,
       .integ-card,
-      .box {
+      .box,
+      .path-card {
         background: var(--surface-2);
         border: 1px solid var(--border);
         border-radius: var(--radius);
         padding: 0.95rem 1.05rem;
         box-shadow: var(--shadow);
+      }
+
+      .path-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        text-align: left;
+        cursor: pointer;
+        width: 100%;
+        font: inherit;
+        color: inherit;
+        transition:
+          border-color var(--dur) var(--ease),
+          transform 120ms var(--ease);
+      }
+
+      .path-card:hover {
+        border-color: var(--accent);
+        transform: translateY(-1px);
+      }
+
+      .path-card .path-kicker {
+        font: 600 0.66rem/1 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .path-card strong {
+        font-family: var(--display);
+        font-size: 1.1rem;
+        letter-spacing: -0.03em;
+      }
+
+      .path-card p {
+        margin: 0;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+
+      .path-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
       }
 
       .stat-card .label {
@@ -841,8 +1044,8 @@
         border-left: 3px solid var(--accent);
       }
 
-      .toast[hidden] {
-        display: none !important;
+      .toast.ok {
+        border-left-color: var(--ok);
       }
 
       .stack {
@@ -881,6 +1084,16 @@
           display: none;
         }
 
+        .nav-adv {
+          flex: 1 1 100%;
+          border-top: none;
+          padding-top: 0;
+        }
+
+        .nav-adv > summary {
+          display: inline-block;
+        }
+
         .nav-btn {
           width: auto;
           flex: 0 0 auto;
@@ -900,58 +1113,86 @@
         .main {
           padding: 1rem 0.9rem 2.25rem;
         }
+
+        .wiz-track {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+
+        .wiz-track button {
+          font-size: 0.55rem;
+          padding: 0.35rem 0.1rem;
+        }
       }
     </style>
   </head>
   <body>
     <div id="gate">
-      <div class="gate-card wide">
-        <p class="eyebrow">Erste Schritte</p>
+      <div class="gate-card">
+        <p class="eyebrow">Einrichtung · ohne Code</p>
         <h1>Data Intelligence</h1>
-        <p>
-          Selbst gehostete Anreicherung für Firmenwebsites — ohne Multi-Tenant-SaaS.
-          Folgen Sie dem Kurz-Assistenten oder springen Sie zum Schlüssel.
+        <p class="gate-intro">
+          Firmenwebsites anreichern und Vorschläge an Ihr CRM geben — lokal mit Docker,
+          gesteuert über diese Oberfläche oder Make / Zapier / n8n.
         </p>
-        <div class="wizard-steps" id="wiz-steps" aria-hidden="true">
-          <span data-step="1" class="on">1 · Was ist das?</span>
-          <span data-step="2">2 · API-Key</span>
-          <span data-step="3">3 · Verbindungstest</span>
-          <span data-step="4">4 · Loslegen</span>
+
+        <div class="wiz-track" id="wiz-steps" role="list" aria-label="Einrichtungsschritte">
+          <button type="button" data-step="1" class="on" role="listitem">1 · Was</button>
+          <button type="button" data-step="2" role="listitem">2 · Key</button>
+          <button type="button" data-step="3" role="listitem">3 · Test</button>
+          <button type="button" data-step="4" role="listitem">4 · Firma</button>
+          <button type="button" data-step="5" role="listitem">5 · CRM</button>
         </div>
+        <div class="wiz-progress" aria-hidden="true"><i id="wiz-bar"></i></div>
+
         <p id="gate-error" class="error-banner" hidden role="alert"></p>
 
+        <!-- 1 · Was ist das -->
         <div class="wizard-panel" data-wiz="1">
+          <h2>Was macht Data Intelligence?</h2>
           <p>
-            Data Intelligence liest eine <strong>bestätigte HTTPS-Firmenwebsite</strong>
-            und liefert Fakten, Segmente und Vertriebshinweise als Vorschläge.
-            Ihr CRM bleibt die Wahrheitsquelle — nichts wird still überschrieben.
+            Sie geben eine <strong>bestätigte Firmen-Website</strong> (HTTPS) ein. Das System
+            liest öffentlich erreichbare Seiten und liefert
+            <strong>Vorschläge</strong>: Fakten, Segmente, Signale — zum Prüfen, nicht zum
+            blinden Überschreiben Ihrer Stammdaten.
           </p>
-          <aside class="warn-callout">
-            <strong>So funktioniert der Start</strong>
-            Docker startet Datenbank + API. Den geheimen Schlüssel finden Sie in der
-            Datei <code>.env</code> im Projektordner (Zeile <code>API_KEY=</code>).
-            Die Oberfläche liest die Datei <em>nicht</em> vom Server — Sie kopieren
-            den Wert einmalig hier hinein.
+          <ul class="plain-list">
+            <li>Docker startet Datenbank + API (+ diese Oberfläche).</li>
+            <li>
+              Der geheime Schlüssel liegt in der Datei <code>.env</code> (nach
+              <code>./scripts/setup.sh</code> oft in der grünen Erfolgsbox erwähnt).
+            </li>
+            <li>Ihr CRM bleibt die Wahrheitsquelle.</li>
+          </ul>
+          <aside class="info-callout">
+            <strong>Keine Programmierkenntnisse nötig</strong>
+            Die ersten Schritte folgen diesem Assistenten. Später reicht oft ein
+            HTTP-Baustein in Make, Zapier oder n8n.
           </aside>
           <div class="btn-row">
-            <button type="button" class="btn" id="wiz-next-1">Weiter</button>
+            <button type="button" class="btn" id="wiz-next-1">Weiter · API-Schlüssel</button>
             <button type="button" class="btn btn-ghost" id="wiz-skip-key">
-              Direkt zum Schlüssel
+              Ich habe den Schlüssel schon
             </button>
           </div>
         </div>
 
+        <!-- 2 · API-Key -->
         <div class="wizard-panel" data-wiz="2" hidden>
+          <h2>Wo ist mein API-Schlüssel?</h2>
+          <p>
+            Nach <code>./scripts/setup.sh</code> zeigt die Erfolgsbox die Browser-Adresse und
+            erinnert an <code>API_KEY</code> in der Datei <code>.env</code>.
+          </p>
           <aside class="warn-callout">
-            <strong>Sicherheitshinweis</strong>
-            Der API-Schlüssel wird in <code>sessionStorage</code> dieser Browser-Sitzung
-            gehalten (nicht dauerhaft auf der Festplatte wie ein Passwort-Manager).
-            Nutzen Sie keinen geteilten/öffentlichen Browser. Nach dem Tab-Schließen
-            ist der Schlüssel weg — erneut aus <code>.env</code> einfügen.
+            <strong>Sicherheit — Schlüssel nicht teilen</strong>
+            Öffnen Sie <code>.env</code> im Projektordner, kopieren Sie den Wert hinter
+            <code>API_KEY=</code> (ohne Anführungszeichen). Nicht in Chats, Tickets oder
+            Screenshots. Hier landet er nur in <code>sessionStorage</code> dieser
+            Browser-Sitzung — nach Tab-Schließen erneut einfügen.
           </aside>
           <form id="gate-form">
             <div class="field">
-              <label for="gate-key">API-Schlüssel aus .env</label>
+              <label for="gate-key">API-Schlüssel einfügen</label>
               <input
                 id="gate-key"
                 type="password"
@@ -959,11 +1200,10 @@
                 autocomplete="off"
                 required
                 minlength="8"
-                placeholder="API_KEY=… aus der Projektdatei .env"
+                placeholder="Langer Wert aus .env → API_KEY=…"
               />
               <p class="hint">
-                Pfad: Projektordner → Datei <code>.env</code> → Zeile
-                <code>API_KEY=</code>. Mindestens 32 Zeichen in Produktion.
+                Tipp im Terminal: <code>grep '^API_KEY=' .env</code> · Produktion ≥32 Zeichen.
               </p>
             </div>
             <div class="btn-row">
@@ -973,36 +1213,131 @@
           </form>
         </div>
 
+        <!-- 3 · Verbindungstest -->
         <div class="wizard-panel" data-wiz="3" hidden>
-          <p id="wiz-health">Prüfe Health und Status…</p>
+          <h2>Verbindungstest</h2>
+          <p>
+            Wir prüfen <code>/health</code> (lebt der Dienst?) und
+            <code>/v1/status</code> (akzeptiert der Schlüssel?).
+          </p>
+          <div id="wiz-health-box" class="empty-teach">
+            <h3>Noch nicht geprüft</h3>
+            <p id="wiz-health">Klicken Sie auf „Verbindung prüfen“.</p>
+          </div>
+          <div id="wiz-health-ok" class="success-pulse" hidden>
+            <span class="mark" aria-hidden="true">✓</span>
+            <div>
+              <strong>Verbunden</strong>
+              <p id="wiz-health-detail">API antwortet, Schlüssel akzeptiert.</p>
+            </div>
+          </div>
           <div class="btn-row">
-            <button type="button" class="btn" id="wiz-next-3" hidden>Weiter</button>
-            <button type="button" class="btn btn-ghost" id="wiz-retry-3">Erneut prüfen</button>
+            <button type="button" class="btn" id="wiz-retry-3">Verbindung prüfen</button>
+            <button type="button" class="btn" id="wiz-next-3" hidden>
+              Weiter · Erste Firma
+            </button>
+            <button type="button" class="btn btn-ghost" id="wiz-back-3">Zurück</button>
           </div>
         </div>
 
+        <!-- 4 · Erste Anreicherung -->
         <div class="wizard-panel" data-wiz="4" hidden>
+          <h2>Erste Firma anreichern</h2>
           <p>
-            Alles bereit. Als Nächstes: eine Firma anreichern oder CRM-Bausteine
-            kopieren (Make / Zapier / n8n).
+            Drei Felder reichen für den Start. Profil <code>full</code>, KI aus — so bleiben
+            Kosten und Laufzeit überschaubar.
           </p>
-          <div class="btn-row">
-            <button type="button" class="btn" id="wiz-enter-enrich">
-              Erste Firma anreichern
-            </button>
-            <button type="button" class="btn btn-ghost" id="wiz-enter-crm">
-              CRM anbinden
-            </button>
-            <button type="button" class="btn btn-ghost" id="wiz-enter-dash">
-              Zum Dashboard
+          <aside class="warn-callout">
+            <strong>Vorschläge ≠ Stammdaten</strong>
+            Das Ergebnis ist zum Prüfen gedacht. Nichts wird automatisch in Ihr CRM
+            geschrieben.
+          </aside>
+          <form id="wiz-enrich-form">
+            <div class="field">
+              <label for="wiz-en-ext">Externe ID (z. B. CRM-Kundennummer)</label>
+              <input
+                id="wiz-en-ext"
+                name="external_id"
+                required
+                pattern="[\w.-]{1,120}"
+                placeholder="42"
+              />
+              <p class="hint">Eindeutig in Ihrem System — z. B. die Kundennummer.</p>
+            </div>
+            <div class="field">
+              <label for="wiz-en-name">Firmenname</label>
+              <input id="wiz-en-name" name="company_name" required minlength="2" maxlength="200" />
+            </div>
+            <div class="field">
+              <label for="wiz-en-web">Website (https://…)</label>
+              <input
+                id="wiz-en-web"
+                name="website"
+                type="url"
+                required
+                placeholder="https://firma.example"
+              />
+            </div>
+            <div class="btn-row">
+              <button class="btn" type="submit" id="wiz-enrich-go">Recherche starten</button>
+              <button type="button" class="btn btn-ghost" id="wiz-skip-enrich">
+                Überspringen
+              </button>
+            </div>
+            <p class="status-line" id="wiz-enrich-status" aria-live="polite"></p>
+          </form>
+          <div id="wiz-enrich-done" class="success-pulse" hidden>
+            <span class="mark" aria-hidden="true">✓</span>
+            <div>
+              <strong>Erster Job abgeschlossen</strong>
+              <p>
+                Details sehen Sie gleich unter „Ergebnisse“. Als Nächstes optional: CRM
+                anbinden.
+              </p>
+            </div>
+          </div>
+          <div class="btn-row" id="wiz-enrich-next-row" hidden>
+            <button type="button" class="btn" id="wiz-next-4">Weiter · CRM</button>
+            <button type="button" class="btn btn-ghost" id="wiz-enter-from-4">
+              Fertig · zur Oberfläche
             </button>
           </div>
+        </div>
+
+        <!-- 5 · CRM -->
+        <div class="wizard-panel" data-wiz="5" hidden>
+          <h2>CRM anbinden (Make / Zapier / n8n)</h2>
+          <p>
+            Dieselben Schritte wie in der Oberfläche — per HTTP-Modul. Überspringbar; Sie
+            können das jederzeit unter „CRM“ nachholen.
+          </p>
+          <aside class="warn-callout">
+            <strong>Kein automatisches Stammdaten-Overwrite</strong>
+            Mappen Sie Felder bewusst und lassen Sie kritische Werte prüfen.
+          </aside>
+          <p class="hint">Base URL (diese Instanz)</p>
+          <div class="copy-block">
+            <pre id="wiz-crm-base">http://127.0.0.1:8080</pre>
+            <button type="button" class="btn btn-ghost" data-copy="wiz-crm-base">Kopieren</button>
+          </div>
+          <p class="hint">Authorization-Header</p>
+          <div class="copy-block">
+            <pre id="wiz-crm-auth">Authorization: Bearer &lt;API_KEY aus .env&gt;</pre>
+            <button type="button" class="btn btn-ghost" data-copy="wiz-crm-auth">Kopieren</button>
+          </div>
+          <ol class="plain-list">
+            <li>POST <code>/v1/enrichments</code> → Job-<code>id</code> (202)</li>
+            <li>GET <code>/v1/jobs/{id}</code> bis <code>completed</code> / <code>failed</code></li>
+            <li>Ergebnis aus <code>result</code> nach Prüfung ins CRM mappen</li>
+          </ol>
           <div class="gate-meta">
-            Hilfe:
-            <ul>
-              <li>Ausführlich: <code>docs/EINRICHTUNG.md</code></li>
-              <li>OpenAPI: <a href="/docs/">/docs/</a> (lokal oft ohne Extra-Login)</li>
-            </ul>
+            Hilfe: <code>docs/EINRICHTUNG.md</code> · OpenAPI
+            <a href="/docs/">/docs/</a>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="wiz-finish">Oberfläche öffnen</button>
+            <button type="button" class="btn btn-ghost" id="wiz-skip-5">Überspringen</button>
+            <button type="button" class="btn btn-ghost" id="wiz-back-5">Zurück</button>
           </div>
         </div>
       </div>
@@ -1011,31 +1346,30 @@
     <div id="app" hidden>
       <nav class="sidebar" aria-label="Hauptnavigation">
         <div class="brand">
-          <p class="eyebrow">Ops Console</p>
+          <p class="eyebrow">Ops · Appliance</p>
           <strong>Data Intelligence</strong>
-          <p class="tagline">Firmendaten anreichern, beobachten, zuordnen.</p>
+          <p class="tagline">Anreichern · prüfen · an CRM geben.</p>
         </div>
 
-        <p class="nav-group">Überblick</p>
-        <button type="button" class="nav-btn" data-panel="dashboard" aria-current="page">
-          Dashboard
+        <p class="nav-group">Haupt</p>
+        <button type="button" class="nav-btn" data-panel="start" aria-current="page">
+          Start
         </button>
-
-        <p class="nav-group">Arbeit</p>
-        <button type="button" class="nav-btn" data-panel="enrich">Anreicherung</button>
-        <button type="button" class="nav-btn" data-panel="batch">Batch</button>
-        <button type="button" class="nav-btn" data-panel="monitors">Monitore</button>
-        <button type="button" class="nav-btn" data-panel="lists">Listen</button>
-
-        <p class="nav-group">Markt</p>
-        <button type="button" class="nav-btn" data-panel="revenue">Umsatz</button>
-        <button type="button" class="nav-btn" data-panel="tenders">Vergaben</button>
-        <button type="button" class="nav-btn" data-panel="discover">Entdeckungen</button>
-        <button type="button" class="nav-btn" data-panel="match">Match</button>
-
-        <p class="nav-group">System</p>
-        <button type="button" class="nav-btn" data-panel="crm">CRM anbinden</button>
+        <button type="button" class="nav-btn" data-panel="enrich">Anreichern</button>
+        <button type="button" class="nav-btn" data-panel="jobs">Ergebnisse</button>
+        <button type="button" class="nav-btn" data-panel="crm">CRM</button>
         <button type="button" class="nav-btn" data-panel="settings">Einstellungen</button>
+
+        <details class="nav-adv" id="nav-adv">
+          <summary>Erweitert</summary>
+          <button type="button" class="nav-btn" data-panel="batch">Batch JSON</button>
+          <button type="button" class="nav-btn" data-panel="monitors">Monitore</button>
+          <button type="button" class="nav-btn" data-panel="lists">Listen</button>
+          <button type="button" class="nav-btn" data-panel="revenue">Umsatz</button>
+          <button type="button" class="nav-btn" data-panel="tenders">Vergaben / TED</button>
+          <button type="button" class="nav-btn" data-panel="discover">Entdeckungen</button>
+          <button type="button" class="nav-btn" data-panel="match">Match LEI / Places</button>
+        </details>
 
         <div class="sidebar-foot">
           <a href="/docs/">API-Dokumentation</a>
@@ -1044,73 +1378,97 @@
       </nav>
 
       <main class="main">
-        <!-- Dashboard -->
-        <section class="panel active" id="panel-dashboard" aria-labelledby="h-dash">
+        <!-- Start -->
+        <section class="panel active" id="panel-start" aria-labelledby="h-start">
           <header class="panel-head">
-            <h2 id="h-dash">Dashboard</h2>
+            <h2 id="h-start">Start</h2>
             <p class="lede">
-              Kurzcheck: lebt die API, wie stark ist das KI-Kontingent belastet, und
-              welche Integrationen sind serverseitig verdrahtet.
+              Kurzcheck und nächste Schritte — für den Alltag ohne Technik-Jargon.
             </p>
           </header>
+          <div class="path-grid">
+            <button type="button" class="path-card" data-go="enrich">
+              <span class="path-kicker">Start</span>
+              <strong>Firma anreichern</strong>
+              <p>Website + CRM-ID eingeben, Job starten, Vorschläge prüfen.</p>
+            </button>
+            <button type="button" class="path-card" data-go="jobs">
+              <span class="path-kicker">Nachsehen</span>
+              <strong>Ergebnisse / Jobs</strong>
+              <p>Job-ID oder Firmen-ID nachschlagen, Listen blättern.</p>
+            </button>
+            <button type="button" class="path-card" data-go="crm">
+              <span class="path-kicker">Automatisieren</span>
+              <strong>CRM anbinden</strong>
+              <p>Base URL, Bearer und Enrich→Poll für Make / Zapier / n8n.</p>
+            </button>
+          </div>
           <div class="callout-row">
-            <aside class="callout">
-              <strong>Wann nutzen</strong>
-              <p>Zu Schichtbeginn oder nach Config-Änderungen - vor teuren Batches.</p>
-            </aside>
-            <aside class="callout">
-              <strong>Was Sie sehen</strong>
+            <aside class="callout ok">
+              <strong>Merksatz</strong>
               <p>
-                Nur Flags und Hostnames. Keine Secrets, keine Token, kein Schreibzugriff
-                auf <code>.env</code>.
+                Ergebnisse sind Vorschläge mit Quellen — niemals ungeprüft in Stammdaten
+                übernehmen.
+              </p>
+            </aside>
+            <aside class="callout warn">
+              <strong>KI-Kosten</strong>
+              <p>
+                „KI aktiv“ und Profil <code>deep</code> erhöhen Verbrauch. Dashboard-Kennzahlen
+                unten beobachten.
+              </p>
+            </aside>
+            <aside class="callout danger">
+              <strong>API-Key</strong>
+              <p>
+                Nur in dieser Browser-Sitzung. Nicht teilen. Quelle bleibt Server-<code>.env</code>.
               </p>
             </aside>
           </div>
           <div class="btn-row" style="margin-top: 0; margin-bottom: 1rem">
-            <button type="button" class="btn" id="dash-refresh">Aktualisieren</button>
+            <button type="button" class="btn" id="dash-refresh">Status aktualisieren</button>
           </div>
           <p class="section-label">Kennzahlen</p>
           <div class="grid-cards" id="dash-stats"></div>
-          <p class="section-label">Integrationen</p>
+          <p class="section-label">Integrationen (nur Flags)</p>
           <div class="integ-grid" id="dash-integs"></div>
         </section>
 
         <!-- Enrichment -->
         <section class="panel" id="panel-enrich" aria-labelledby="h-enrich" hidden>
           <header class="panel-head">
-            <h2 id="h-enrich">Anreicherung</h2>
+            <h2 id="h-enrich">Anreichern</h2>
             <p class="lede">
-              Eine Firma anstoßen: Crawl/Research läuft als Job. Danach sehen Sie Fakten,
-              Segmente, Signale und Quellen - getrennt von Ihrer Stammdaten-Wahrheit.
+              Eine Firma anstoßen: Crawl/Research läuft als Job. Danach Fakten, Segmente und
+              Signale — getrennt von Ihrer Stammdaten-Wahrheit.
             </p>
           </header>
           <div class="callout-row">
             <aside class="callout">
               <strong>Ablauf</strong>
               <p>
-                POST startet den Job → Status pollt automatisch → Ergebnis erscheint
-                strukturiert und als Roh-JSON.
+                Start → Status pollt automatisch → Ergebnis strukturiert + Roh-JSON. Job-ID
+                unter „Ergebnisse“ nachschlagen.
               </p>
             </aside>
             <aside class="callout warn">
               <strong>Kosten & Limits</strong>
               <p>
-                Profil <code>deep</code> und „KI aktiv“ erhöhen Token- und Crawl-Last.
-                Vorschläge sind Hypothesen, keine Stammdaten-Überschreibung.
+                Profil <code>deep</code> und „KI aktiv“ erhöhen Last. Vorschläge sind
+                Hypothesen, keine Stammdaten-Überschreibung.
               </p>
             </aside>
           </div>
           <form id="enrich-form" class="box">
             <h3 class="box-title">Firma anreichern</h3>
             <p class="box-lede">
-              External ID muss in Ihrem System eindeutig sein. Website HTTPS erleichtert
-              stabile Crawls.
+              Externe ID = Ihr CRM-Schlüssel. Website muss erreichbares HTTPS sein.
             </p>
             <div class="form-grid">
               <div class="field">
-                <label for="en-ext">External ID</label>
+                <label for="en-ext">Externe ID</label>
                 <input id="en-ext" name="external_id" required pattern="[\w.-]{1,120}" />
-                <p class="hint">Ihr Schlüssel, z. B. CRM-ID. Erlaubt: Buchstaben, Ziffern, . _ -</p>
+                <p class="hint">z. B. Kundennummer. Erlaubt: Buchstaben, Ziffern, . _ -</p>
               </div>
               <div class="field">
                 <label for="en-name">Firmenname</label>
@@ -1125,16 +1483,16 @@
               <div class="field">
                 <label for="en-profile">Profil</label>
                 <select id="en-profile" name="profile">
-                  <option value="basic">basic - schnell, schmal</option>
-                  <option value="full" selected>full - Standard</option>
-                  <option value="deep">deep - teurer, gründlicher</option>
+                  <option value="basic">basic — schnell, schmal</option>
+                  <option value="full" selected>full — Standard</option>
+                  <option value="deep">deep — teurer, gründlicher</option>
                 </select>
                 <p class="hint">Steuert Tiefe von Crawl und Auswertung.</p>
               </div>
               <div class="field">
                 <label for="en-feed">Feed (optional)</label>
                 <input id="en-feed" name="feed" type="url" placeholder="https://…/rss" />
-                <p class="hint">RSS/Atom, falls bekannt - sonst leer lassen.</p>
+                <p class="hint">RSS/Atom, falls bekannt — sonst leer lassen.</p>
               </div>
               <div class="check-row">
                 <div class="check">
@@ -1163,37 +1521,78 @@
             <h3>Noch kein Ergebnis</h3>
             <p>
               Nach Abschluss erscheinen Abschnitte wie <code>facts</code>,
-              <code>signals</code>, optional <code>matches</code> (LEI/Orte bei
-              <code>MATCH_AUTO</code>), <code>tender_hits</code> (lokale Vergaben),
-              <code>sources</code> und ggf. <code>failed</code>. Alles sind
-              Vorschläge mit Quellen-URL — niemals ungeprüft in Stammdaten übernehmen.
+              <code>signals</code>, optional Matches und Quellen. Alles Vorschläge — nie
+              ungeprüft in Stammdaten übernehmen.
             </p>
           </div>
           <pre class="out empty" id="enrich-raw" hidden></pre>
         </section>
 
+        <!-- Jobs / Ergebnisse -->
+        <section class="panel" id="panel-jobs" aria-labelledby="h-jobs" hidden>
+          <header class="panel-head">
+            <h2 id="h-jobs">Ergebnisse / Jobs</h2>
+            <p class="lede">
+              Job nach ID nachschlagen oder das letzte Profil einer Firma laden. Listen mit
+              Signalen &amp; Co. finden Sie unter Erweitert → Listen.
+            </p>
+          </header>
+          <div class="stack">
+            <form id="job-form" class="box">
+              <h3 class="box-title">Job nachschlagen</h3>
+              <p class="box-lede">
+                Die Job-UUID steht in der Antwort von „Anreichern“ (Statuszeile) oder in Make/Zapier.
+              </p>
+              <div class="field">
+                <label for="job-id">Job-ID (UUID)</label>
+                <input id="job-id" required minlength="8" placeholder="xxxxxxxx-xxxx-…" />
+              </div>
+              <div class="btn-row">
+                <button class="btn" type="submit">Job laden</button>
+              </div>
+            </form>
+            <form id="co-form" class="box">
+              <h3 class="box-title">Firma (externe ID)</h3>
+              <p class="box-lede">Letztes gespeichertes Profil zu Ihrer CRM-/External-ID.</p>
+              <div class="field">
+                <label for="co-ext">Externe ID</label>
+                <input id="co-ext" required pattern="[\w.-]{1,120}" />
+              </div>
+              <div class="btn-row">
+                <button class="btn" type="submit">Profil laden</button>
+              </div>
+            </form>
+          </div>
+          <div class="result-sections" id="jobs-result"></div>
+          <div class="empty-teach" id="jobs-empty">
+            <h3>Noch nichts geladen</h3>
+            <p>
+              Nach einer Anreicherung erscheint die Job-ID in der Statuszeile. Hier können Sie
+              denselben Job später erneut öffnen.
+            </p>
+          </div>
+          <pre class="out empty" id="jobs-out">Job- oder Firmen-ID eingeben.</pre>
+        </section>
+
         <!-- Batch -->
         <section class="panel" id="panel-batch" aria-labelledby="h-batch" hidden>
           <header class="panel-head">
-            <h2 id="h-batch">Batch</h2>
+            <h2 id="h-batch">Batch JSON</h2>
             <p class="lede">
-              Mehrere Firmen in einem Request. Jedes Objekt folgt dem gleichen Schema wie
-              die Einzel-Anreicherung.
+              Mehrere Firmen in einem Request. Jedes Objekt folgt dem gleichen Schema wie die
+              Einzel-Anreicherung.
             </p>
           </header>
           <aside class="callout warn">
             <strong>Achtung</strong>
             <p>
-              1–100 Einträge. Mit KI und <code>deep</code> skalieren Kosten und Laufzeit
-              linear. Lieber in Wellen starten und Dashboard-Verbrauch beobachten.
+              1–100 Einträge. Mit KI und <code>deep</code> skalieren Kosten linear. Lieber in
+              Wellen starten.
             </p>
           </aside>
           <form id="batch-form" class="box">
             <h3 class="box-title">JSON-Array senden</h3>
-            <p class="box-lede">
-              Antwort enthält Job-IDs bzw. Fehler pro Eintrag. Danach einzeln über Jobs
-              oder Listen nachverfolgen.
-            </p>
+            <p class="box-lede">Antwort enthält Job-IDs bzw. Fehler pro Eintrag.</p>
             <div class="field">
               <label for="batch-json">Payload (JSON-Array)</label>
               <textarea
@@ -1203,7 +1602,7 @@
                 required
                 placeholder='[{"external_id":"42","company_name":"Beispiel GmbH","website":"https://firma.example","profile":"full"}]'
               ></textarea>
-              <p class="hint">Muss gültiges JSON sein. Kein Wrapper-Objekt - direktes Array.</p>
+              <p class="hint">Muss gültiges JSON sein. Kein Wrapper-Objekt — direktes Array.</p>
             </div>
             <div class="btn-row">
               <button class="btn" type="submit">Batch senden</button>
@@ -1224,8 +1623,7 @@
           <aside class="callout">
             <strong>Wann nutzen</strong>
             <p>
-              Für Stammkunden oder strategische Wettbewerber, die regelmäßig aktualisiert
-              werden sollen - nicht für einmalige Spot-Checks (dafür Anreicherung).
+              Für Stammkunden oder strategische Wettbewerber — nicht für einmalige Spot-Checks.
             </p>
           </aside>
           <form id="mon-form" class="box">
@@ -1233,7 +1631,7 @@
             <p class="box-lede">POST legt an oder ersetzt. Liste laden zeigt alle aktiven Monitore.</p>
             <div class="form-grid">
               <div class="field">
-                <label for="mon-ext">External ID</label>
+                <label for="mon-ext">Externe ID</label>
                 <input id="mon-ext" name="external_id" required pattern="[\w.-]{1,120}" />
                 <p class="hint">Gleicher Schlüssel wie in der Anreicherung.</p>
               </div>
@@ -1264,9 +1662,11 @@
           </form>
           <div class="box" style="margin-top: 0.85rem">
             <h3 class="box-title">Monitor löschen</h3>
-            <p class="box-lede">Unwiderruflich entfernt die geplante Beobachtung - nicht die historischen Jobs.</p>
+            <p class="box-lede">
+              Entfernt die geplante Beobachtung — nicht die historischen Jobs.
+            </p>
             <div class="field" style="margin-bottom: 0; max-width: 28rem">
-              <label for="mon-del">External ID</label>
+              <label for="mon-del">Externe ID</label>
               <div class="btn-row" style="margin-top: 0">
                 <input
                   id="mon-del"
@@ -1292,13 +1692,13 @@
             <h2 id="h-lists">Listen</h2>
             <p class="lede">
               Gespeicherte Auswertungsergebnisse blättern: Signale, Segmente, Chancen und
-              Wettbewerber - je 100 ab Offset.
+              Wettbewerber — je 100 ab Offset.
             </p>
           </header>
           <aside class="callout">
             <strong>Hinweis</strong>
             <p>
-              Das sind abgeleitete Insights aus Anreicherungen, keine manuell gepflegte
+              Abgeleitete Insights aus Anreicherungen — keine manuell gepflegte
               Stammdaten-Tabelle.
             </p>
           </aside>
@@ -1336,8 +1736,7 @@
           <aside class="callout warn">
             <strong>Interpretation</strong>
             <p>
-              Signal, kein Buchhaltungsabschluss. Nutzen Sie es als Hinweis für manuelle
-              Prüfung - nicht als alleinige Steuerungsgröße.
+              Signal, kein Buchhaltungsabschluss — Hinweis für manuelle Prüfung.
             </p>
           </aside>
           <div class="btn-row" style="margin-top: 0">
@@ -1349,16 +1748,15 @@
         <!-- Tenders -->
         <section class="panel" id="panel-tenders" aria-labelledby="h-ten" hidden>
           <header class="panel-head">
-            <h2 id="h-ten">Vergaben</h2>
+            <h2 id="h-ten">Vergaben / TED</h2>
             <p class="lede">
-              Öffentliche Aufträge: lokale Suche in bereits importierten Daten, DE-Tagesimport
-              und TED-Abfrage.
+              Öffentliche Aufträge: lokale Suche, DE-Tagesimport und TED-Abfrage.
             </p>
           </header>
           <div class="stack">
             <div class="box">
               <h3 class="box-title">Lokale Suche</h3>
-              <p class="box-lede">Durchsucht bereits gespeicherte Vergaben - kein neuer Import.</p>
+              <p class="box-lede">Durchsucht bereits gespeicherte Vergaben — kein neuer Import.</p>
               <div class="form-grid">
                 <div class="field span-2" style="margin-bottom: 0">
                   <label for="ten-q">Suchbegriff</label>
@@ -1377,7 +1775,7 @@
                 <div class="field" style="margin-bottom: 0">
                   <label for="ten-day">Tag</label>
                   <input id="ten-day" type="date" />
-                  <p class="hint">Üblicherweise gestern oder heute - je nach Feed-Verfügbarkeit.</p>
+                  <p class="hint">Üblicherweise gestern oder heute.</p>
                 </div>
               </div>
               <div class="btn-row">
@@ -1391,7 +1789,7 @@
                 <div class="field span-2" style="margin-bottom: 0">
                   <label for="ten-ted">TED Query</label>
                   <input id="ten-ted" placeholder="z. B. CY=DE" />
-                  <p class="hint">Mindestens 2 Zeichen. Beispiel: Land-Filter <code>CY=DE</code>.</p>
+                  <p class="hint">Mindestens 2 Zeichen. Beispiel: <code>CY=DE</code>.</p>
                 </div>
               </div>
               <div class="btn-row">
@@ -1407,20 +1805,19 @@
           <header class="panel-head">
             <h2 id="h-disc">Entdeckungen</h2>
             <p class="lede">
-              SearXNG-gestützte Firmensuche. Liefert unbestätigte Kandidaten - erst nach
-              Prüfung anreichern.
+              SearXNG-gestützte Firmensuche. Unbestätigte Kandidaten — erst nach Prüfung
+              anreichern.
             </p>
           </header>
           <aside class="callout warn">
             <strong>Voraussetzung</strong>
             <p>
-              Braucht konfiguriertes <code>SEARCH_URL</code>. Ohne SearXNG schlägt der
-              Aufruf fehl (Status auf dem Dashboard prüfen).
+              Braucht konfiguriertes <code>SEARCH_URL</code>. Status auf dem Start-Panel prüfen.
             </p>
           </aside>
           <form id="disc-form" class="box">
             <h3 class="box-title">Kandidaten suchen</h3>
-            <p class="box-lede">Ergebnis ist Rohsuche - keine Garantie auf Firmenidentität.</p>
+            <p class="box-lede">Ergebnis ist Rohsuche — keine Garantie auf Firmenidentität.</p>
             <div class="field">
               <label for="disc-q">Suchbegriff</label>
               <input id="disc-q" required minlength="2" placeholder="Tiefbau Berlin" />
@@ -1445,7 +1842,7 @@
           <aside class="callout">
             <strong>Zweck</strong>
             <p>
-              Treffer sind Vorschläge zur Verknüpfung - nicht automatisch in Stammdaten
+              Treffer sind Vorschläge zur Verknüpfung — nicht automatisch in Stammdaten
               geschrieben.
             </p>
           </aside>
@@ -1509,13 +1906,13 @@
           <pre class="out empty" id="match-out">Noch keine Antwort. LEI oder Places ausführen.</pre>
         </section>
 
-        <!-- CRM / no-code -->
+        <!-- CRM -->
         <section class="panel" id="panel-crm" aria-labelledby="h-crm" hidden>
           <header class="panel-head">
             <h2 id="h-crm">CRM anbinden</h2>
             <p class="lede">
-              Für Make, Zapier, n8n oder Ihre IT: Basis-URL, Bearer-Header und die
-              Sequenz Anreichern → Abfragen — ohne eigenen Code.
+              Für Make, Zapier, n8n oder Ihre IT: Basis-URL, Bearer-Header und die Sequenz
+              Anreichern → Abfragen — ohne eigenen Code.
             </p>
           </header>
           <aside class="warn-callout">
@@ -1527,7 +1924,7 @@
             <h3 class="box-title">Kopiervorlagen</h3>
             <p class="box-lede">
               Basis-URL ist diese Instanz. Den API-Key finden Sie in der Server-Datei
-              <code>.env</code> (nicht hier anzeigen).
+              <code>.env</code> (wird hier nicht angezeigt).
             </p>
             <p class="hint">Base URL</p>
             <div class="copy-block">
@@ -1543,8 +1940,13 @@
             <ol style="margin: 0.4rem 0 1rem; padding-left: 1.2rem; color: var(--muted)">
               <li>POST <code>/v1/enrichments</code> mit JSON (Firma + Website)</li>
               <li>Antwort: Job-<code>id</code> (HTTP 202)</li>
-              <li>GET <code>/v1/jobs/{id}</code> wiederholen bis <code>completed</code> / <code>failed</code></li>
-              <li>Optional: GET <code>/v1/companies/{external_id}</code> fürs letzte Profil</li>
+              <li>
+                GET <code>/v1/jobs/{id}</code> wiederholen bis
+                <code>completed</code> / <code>failed</code>
+              </li>
+              <li>
+                Optional: GET <code>/v1/companies/{external_id}</code> fürs letzte Profil
+              </li>
             </ol>
             <p class="hint">curl-Beispiel</p>
             <div class="copy-block">
@@ -1566,21 +1968,21 @@ curl -sS "$BASE/v1/enrichments" \
             <h3 class="box-title">Make / Zapier / n8n</h3>
             <ul style="margin: 0; padding-left: 1.2rem; color: var(--muted)">
               <li>
-                <strong>Make:</strong> Modul „HTTP → Make a request“ — Methode POST,
-                URL <code>{{BASE}}/v1/enrichments</code>, Header Authorization, Body JSON.
-                Danach Iterator/Sleep + GET auf <code>/v1/jobs/…</code>.
+                <strong>Make:</strong> Modul „HTTP → Make a request“ — POST
+                <code>{{BASE}}/v1/enrichments</code>, Header Authorization, Body JSON. Danach
+                Sleep + GET auf <code>/v1/jobs/…</code>.
               </li>
               <li>
-                <strong>Zapier:</strong> „Webhooks by Zapier“ (POST) → Delay/Loop →
-                Webhooks GET. Mapping aus der JSON-Antwort ins CRM.
+                <strong>Zapier:</strong> „Webhooks by Zapier“ (POST) → Delay/Loop → Webhooks
+                GET. Mapping aus der JSON-Antwort ins CRM.
               </li>
               <li>
-                <strong>n8n:</strong> Node „HTTP Request“ (POST enrichments) → Wait →
-                HTTP Request (GET job). Fehlerpfad bei <code>failed</code>.
+                <strong>n8n:</strong> Node „HTTP Request“ (POST enrichments) → Wait → HTTP
+                Request (GET job). Fehlerpfad bei <code>failed</code>.
               </li>
               <li>
-                Kein öffentliches HTTPS? IT um Reverse-Proxy / Tunnel bitten — Port nicht
-                roh ins Internet legen. Details: <code>docs/EINRICHTUNG.md</code>.
+                Kein öffentliches HTTPS? IT um Reverse-Proxy / Tunnel bitten — Port nicht roh
+                ins Internet legen. Details: <code>docs/EINRICHTUNG.md</code>.
               </li>
             </ul>
           </div>
@@ -1598,25 +2000,22 @@ curl -sS "$BASE/v1/enrichments" \
           <aside class="callout danger">
             <strong>Sicherheit — API-Key im Browser</strong>
             <p>
-              Der Schlüssel liegt in <code>sessionStorage</code> (nur diese Sitzung).
-              Das ist bequem für einen vertrauenswürdigen Betreiber, aber kein Tresor:
-              kein geteilter PC, kein Screenshot des Keys, nach dem Tab-Schließen erneut
-              aus <code>.env</code> einfügen. Diese Console schreibt niemals die Server-<code>.env</code>.
+              Der Schlüssel liegt in <code>sessionStorage</code> (nur diese Sitzung). Kein
+              geteilter PC, kein Screenshot des Keys. Diese Console schreibt niemals die
+              Server-<code>.env</code>.
             </p>
           </aside>
           <div class="box" style="margin-bottom: 0.85rem">
             <h3 class="box-title">Server-Status</h3>
             <p class="box-lede">
-              Welche Integrationen sind verdrahtet. Webhook-Tests laufen nicht aus der
-              Console - prüfen Sie Empfänger und Job-Events separat.
+              Welche Integrationen sind verdrahtet. Webhook-Tests laufen nicht aus der Console.
             </p>
             <div class="integ-grid" id="set-integs"></div>
           </div>
           <form id="prefs-form" class="box">
             <h3 class="box-title">Konsolen-Defaults</h3>
             <p class="box-lede">
-              Gelten nur in diesem Browser: vorausgefülltes Profil und Poll-Intervall für
-              laufende Jobs.
+              Gelten nur in diesem Browser: vorausgefülltes Profil und Poll-Intervall.
             </p>
             <div class="form-grid">
               <div class="field">
@@ -1636,6 +2035,9 @@ curl -sS "$BASE/v1/enrichments" \
             </div>
             <div class="btn-row">
               <button class="btn" type="submit">Defaults speichern</button>
+              <button type="button" class="btn btn-ghost" id="replay-wizard">
+                Einrichtungs-Assistent erneut
+              </button>
             </div>
           </form>
         </section>
@@ -1648,7 +2050,17 @@ curl -sS "$BASE/v1/enrichments" \
       (function () {
         const KEY = "di_api_key";
         const PREFS = "di_console_prefs";
+        const ONBOARD = "di_onboarded";
         const defaults = { profile: "full", pollMs: 2000 };
+        const ADV = new Set([
+          "batch",
+          "monitors",
+          "lists",
+          "revenue",
+          "tenders",
+          "discover",
+          "match",
+        ]);
 
         const $ = (sel, root = document) => root.querySelector(sel);
         const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -1665,6 +2077,18 @@ curl -sS "$BASE/v1/enrichments" \
           localStorage.setItem(PREFS, JSON.stringify(p));
         }
 
+        function isOnboarded() {
+          return localStorage.getItem(ONBOARD) === "1";
+        }
+
+        function setOnboarded() {
+          localStorage.setItem(ONBOARD, "1");
+        }
+
+        function clearOnboarded() {
+          localStorage.removeItem(ONBOARD);
+        }
+
         function getKey() {
           return sessionStorage.getItem(KEY) || "";
         }
@@ -1677,9 +2101,10 @@ curl -sS "$BASE/v1/enrichments" \
           sessionStorage.removeItem(KEY);
         }
 
-        function toast(msg) {
+        function toast(msg, ok) {
           const el = $("#toast");
           el.textContent = msg;
+          el.classList.toggle("ok", Boolean(ok));
           el.hidden = false;
           clearTimeout(toast._t);
           toast._t = setTimeout(() => {
@@ -1717,18 +2142,18 @@ curl -sS "$BASE/v1/enrichments" \
           }
           if (r.status === 401) {
             clearKey();
-            enterGate("Sitzung ungültig - bitte erneut anmelden.");
+            enterGate("Sitzung ungültig — bitte erneut anmelden.");
             throw new Error("unauthorized");
           }
           return { ok: r.ok, status: r.status, data };
         }
 
-        function enterApp() {
+        function enterApp(panel) {
           $("#gate").hidden = true;
           $("#app").hidden = false;
           applyPrefsToForms();
           syncCrmBase();
-          showPanel("dashboard");
+          showPanel(panel || "start");
           refreshDashboard();
         }
 
@@ -1763,13 +2188,15 @@ curl -sS "$BASE/v1/enrichments" \
             panel.hidden = !on;
           });
           $$(".nav-btn[data-panel]").forEach((btn) => {
-            btn.setAttribute(
-              "aria-current",
-              btn.dataset.panel === id ? "page" : "false",
-            );
+            if (btn.dataset.panel === id) btn.setAttribute("aria-current", "page");
+            else btn.removeAttribute("aria-current");
           });
+          if (ADV.has(id)) {
+            const adv = $("#nav-adv");
+            if (adv) adv.open = true;
+          }
           if (id === "settings") refreshSettings();
-          if (id === "dashboard") refreshDashboard();
+          if (id === "start") refreshDashboard();
         }
 
         function chip(configured, labelOk = "konfiguriert", labelMiss = "fehlt") {
@@ -1832,47 +2259,67 @@ curl -sS "$BASE/v1/enrichments" \
         }
 
         function setWizardStep(n) {
+          const step = Math.max(1, Math.min(5, Number(n) || 1));
           $$(".wizard-panel").forEach((p) => {
-            p.hidden = String(p.dataset.wiz) !== String(n);
+            p.hidden = String(p.dataset.wiz) !== String(step);
           });
-          $$("#wiz-steps span").forEach((s) => {
-            s.classList.toggle("on", String(s.dataset.step) === String(n));
+          $$("#wiz-steps [data-step]").forEach((s) => {
+            const sn = Number(s.dataset.step);
+            s.classList.toggle("on", sn === step);
+            s.classList.toggle("done", sn < step);
           });
+          const bar = $("#wiz-bar");
+          if (bar) bar.style.width = step * 20 + "%";
+          if (step === 3) runWizardHealth();
+          if (step === 5) syncCrmBase();
         }
 
         async function runWizardHealth() {
+          const box = $("#wiz-health-box");
+          const okBox = $("#wiz-health-ok");
           const el = $("#wiz-health");
+          const detail = $("#wiz-health-detail");
           const next = $("#wiz-next-3");
           next.hidden = true;
-          el.textContent = "Prüfe Health und Status…";
+          okBox.hidden = true;
+          box.hidden = false;
+          el.textContent = "Prüfe /health und /v1/status…";
           try {
             const health = await fetch("/health").then((r) => r.json());
-            const usage = await api("usage");
-            if (!health.ok || !usage.ok) {
+            const status = await api("status");
+            if (!health.ok || !status.ok) {
               el.textContent =
                 "Health oder Status fehlgeschlagen. Läuft Docker? Stimmt der Key?";
               return false;
             }
-            el.textContent =
-              "Verbindung OK — API antwortet, Schlüssel akzeptiert. Weiter zur Nutzung.";
+            box.hidden = true;
+            okBox.hidden = false;
+            const ver = status.data?.version || "ok";
+            detail.textContent =
+              "Health OK · Status " +
+              ver +
+              " · Schlüssel akzeptiert. Weiter zur ersten Firma.";
             next.hidden = false;
             return true;
           } catch {
-            el.textContent = "Keine Verbindung zur API. Docker-Stack prüfen.";
+            el.textContent =
+              "Keine Verbindung zur API. Docker-Stack und Port aus der Erfolgsbox prüfen.";
             return false;
           }
         }
 
         function finishWizard(panel) {
-          enterApp();
-          if (panel) showPanel(panel);
-          toast("Willkommen");
+          setOnboarded();
+          enterApp(panel || "start");
+          toast("Willkommen — Einrichtung abgeschlossen", true);
         }
 
         function syncCrmBase() {
           const base = location.origin;
-          const el = $("#crm-base");
-          if (el) el.textContent = base;
+          ["crm-base", "wiz-crm-base"].forEach((id) => {
+            const el = $("#" + id);
+            if (el) el.textContent = base;
+          });
           const curl = $("#crm-curl");
           if (curl) {
             curl.textContent = curl.textContent.replace(
@@ -1929,15 +2376,14 @@ curl -sS "$BASE/v1/enrichments" \
           return o;
         }
 
-        function renderJobResult(container, job) {
-          const empty = $("#enrich-empty");
+        function renderJobResult(container, emptyEl, job) {
           const result = job?.result;
           if (!result) {
             container.innerHTML = "";
-            if (empty) empty.hidden = false;
+            if (emptyEl) emptyEl.hidden = false;
             return;
           }
-          if (empty) empty.hidden = true;
+          if (emptyEl) emptyEl.hidden = true;
           const keys = [
             "facts",
             "segments",
@@ -1958,10 +2404,8 @@ curl -sS "$BASE/v1/enrichments" \
             segments: "Segmente",
             signals: "Signale",
             opportunities: "Chancen",
-            matches:
-              "Identitäts-Vorschläge (LEI / Orte / Register) — nie Stammdaten",
-            tender_hits:
-              "Lokale Vergabe-Treffer (Name/Domain in di.tenders)",
+            matches: "Identitäts-Vorschläge (LEI / Orte / Register) — nie Stammdaten",
+            tender_hits: "Lokale Vergabe-Treffer (Name/Domain in di.tenders)",
             bundesanzeiger: "Bundesanzeiger (optional, Kandidaten)",
             sources: "Quellen",
             failed: "Fehlgeschlagen",
@@ -1982,25 +2426,28 @@ curl -sS "$BASE/v1/enrichments" \
         }
 
         let enrichSeq = 0;
-        async function pollJob(id, statusEl, resultEl) {
+        async function pollJob(id, statusEl, resultEl, emptyEl, rawEl) {
           const seq = ++enrichSeq;
           const prefs = loadPrefs();
           const pollMs = Math.max(500, Number(prefs.pollMs) || 2000);
           for (let i = 0; i < 90; i++) {
-            if (seq !== enrichSeq) return;
+            if (seq !== enrichSeq) return null;
             const { data, ok } = await api("jobs/" + id);
-            if (seq !== enrichSeq) return;
+            if (seq !== enrichSeq) return null;
             const state = data?.state || "?";
-            statusEl.textContent = `Job ${id} - ${state}`;
+            statusEl.textContent = `Job ${id} — ${state}`;
             if (state === "completed" || state === "failed") {
-              renderJobResult(resultEl, data);
-              showOut($("#enrich-raw"), data, !ok || state === "failed");
-              $("#enrich-raw").hidden = false;
-              return;
+              renderJobResult(resultEl, emptyEl, data);
+              if (rawEl) {
+                showOut(rawEl, data, !ok || state === "failed");
+                rawEl.hidden = false;
+              }
+              return data;
             }
             await new Promise((r) => setTimeout(r, pollMs));
           }
           statusEl.textContent = "Timeout beim Warten auf den Job.";
+          return null;
         }
 
         $("#gate-form").addEventListener("submit", async (e) => {
@@ -2020,7 +2467,6 @@ curl -sS "$BASE/v1/enrichments" \
               return;
             }
             setWizardStep(3);
-            await runWizardHealth();
           } catch {
             clearKey();
             enterGate("Verbindung fehlgeschlagen.");
@@ -2031,15 +2477,71 @@ curl -sS "$BASE/v1/enrichments" \
         $("#wiz-next-1")?.addEventListener("click", () => setWizardStep(2));
         $("#wiz-skip-key")?.addEventListener("click", () => setWizardStep(2));
         $("#wiz-back-2")?.addEventListener("click", () => setWizardStep(1));
+        $("#wiz-back-3")?.addEventListener("click", () => setWizardStep(2));
         $("#wiz-retry-3")?.addEventListener("click", () => runWizardHealth());
         $("#wiz-next-3")?.addEventListener("click", () => setWizardStep(4));
-        $("#wiz-enter-enrich")?.addEventListener("click", () =>
-          finishWizard("enrich"),
-        );
-        $("#wiz-enter-crm")?.addEventListener("click", () => finishWizard("crm"));
-        $("#wiz-enter-dash")?.addEventListener("click", () =>
-          finishWizard("dashboard"),
-        );
+        $("#wiz-skip-enrich")?.addEventListener("click", () => setWizardStep(5));
+        $("#wiz-next-4")?.addEventListener("click", () => setWizardStep(5));
+        $("#wiz-enter-from-4")?.addEventListener("click", () => finishWizard("enrich"));
+        $("#wiz-back-5")?.addEventListener("click", () => setWizardStep(4));
+        $("#wiz-finish")?.addEventListener("click", () => finishWizard("crm"));
+        $("#wiz-skip-5")?.addEventListener("click", () => finishWizard("start"));
+
+        $("#wiz-enrich-form")?.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const body = {
+            external_id: $("#wiz-en-ext").value.trim(),
+            company_name: $("#wiz-en-name").value.trim(),
+            website: $("#wiz-en-web").value.trim(),
+            profile: "full",
+            ai_enabled: false,
+          };
+          const statusEl = $("#wiz-enrich-status");
+          const go = $("#wiz-enrich-go");
+          go.disabled = true;
+          statusEl.textContent = "Wird gestartet…";
+          $("#wiz-enrich-done").hidden = true;
+          try {
+            const { ok, data, status } = await api("enrichments", {
+              method: "POST",
+              body,
+            });
+            if (!ok) {
+              statusEl.textContent = "Fehler " + status;
+              go.disabled = false;
+              return;
+            }
+            statusEl.textContent = "Job " + data.id + " — warte…";
+            const prefs = loadPrefs();
+            const pollMs = Math.max(500, Number(prefs.pollMs) || 2000);
+            let job = null;
+            for (let i = 0; i < 90; i++) {
+              const res = await api("jobs/" + data.id);
+              job = res.data;
+              const state = job?.state || "?";
+              statusEl.textContent = "Job " + data.id + " — " + state;
+              if (state === "completed" || state === "failed") break;
+              await new Promise((r) => setTimeout(r, pollMs));
+            }
+            if (job && job.state === "completed") {
+              $("#wiz-enrich-done").hidden = false;
+              $("#wiz-enrich-next-row").hidden = false;
+              toast("Erste Anreicherung fertig", true);
+              // Prefill main enrich form for continuity
+              $("#en-ext").value = body.external_id;
+              $("#en-name").value = body.company_name;
+              $("#en-web").value = body.website;
+              $("#job-id").value = data.id;
+              $("#co-ext").value = body.external_id;
+            } else if (job && job.state === "failed") {
+              statusEl.textContent = "Job fehlgeschlagen — Details später unter Ergebnisse.";
+              $("#wiz-enrich-next-row").hidden = false;
+            }
+          } catch {
+            statusEl.textContent = "Anfrage fehlgeschlagen.";
+          }
+          go.disabled = false;
+        });
 
         $$("[data-copy]").forEach((btn) => {
           btn.addEventListener("click", async () => {
@@ -2047,7 +2549,7 @@ curl -sS "$BASE/v1/enrichments" \
             const text = $("#" + id)?.textContent || "";
             try {
               await navigator.clipboard.writeText(text);
-              toast("Kopiert");
+              toast("Kopiert", true);
             } catch {
               toast("Kopieren fehlgeschlagen");
             }
@@ -2062,8 +2564,19 @@ curl -sS "$BASE/v1/enrichments" \
           toast("Abgemeldet");
         });
 
+        $("#replay-wizard")?.addEventListener("click", () => {
+          clearOnboarded();
+          enterGate();
+          setWizardStep(1);
+          toast("Assistent zurückgesetzt");
+        });
+
         $$(".nav-btn[data-panel]").forEach((btn) => {
           btn.addEventListener("click", () => showPanel(btn.dataset.panel));
+        });
+
+        $$("[data-go]").forEach((btn) => {
+          btn.addEventListener("click", () => showPanel(btn.dataset.go));
         });
 
         $("#dash-refresh").addEventListener("click", () => refreshDashboard());
@@ -2086,8 +2599,37 @@ curl -sS "$BASE/v1/enrichments" \
             if (empty) empty.hidden = false;
             return;
           }
-          toast("Job " + data.id);
-          await pollJob(data.id, $("#enrich-status"), $("#enrich-result"));
+          toast("Job " + data.id, true);
+          $("#job-id").value = data.id;
+          $("#co-ext").value = body.external_id;
+          await pollJob(
+            data.id,
+            $("#enrich-status"),
+            $("#enrich-result"),
+            empty,
+            $("#enrich-raw"),
+          );
+        });
+
+        $("#job-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const id = $("#job-id").value.trim();
+          const { data, ok } = await api("jobs/" + encodeURIComponent(id));
+          showOut($("#jobs-out"), data, !ok);
+          renderJobResult($("#jobs-result"), $("#jobs-empty"), ok ? data : null);
+        });
+
+        $("#co-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          const id = $("#co-ext").value.trim();
+          const { data, ok } = await api("companies/" + encodeURIComponent(id));
+          showOut($("#jobs-out"), data, !ok);
+          if (ok && data) {
+            renderJobResult($("#jobs-result"), $("#jobs-empty"), data);
+          } else {
+            $("#jobs-result").innerHTML = "";
+            $("#jobs-empty").hidden = false;
+          }
         });
 
         $("#batch-form").addEventListener("submit", async (e) => {
@@ -2226,19 +2768,27 @@ curl -sS "$BASE/v1/enrichments" \
           };
           savePrefs(p);
           applyPrefsToForms();
-          toast("Defaults gespeichert");
+          toast("Defaults gespeichert", true);
         });
 
+        // Boot: key + onboarded → app; key only → continue wizard at test; else step 1
         if (getKey()) {
           api("usage")
             .then(({ ok }) => {
-              if (ok) enterApp();
-              else {
+              if (!ok) {
                 clearKey();
                 enterGate("API-Schlüssel abgelaufen oder ungültig.");
+                return;
+              }
+              if (isOnboarded()) enterApp("start");
+              else {
+                $("#gate-key").value = getKey();
+                setWizardStep(3);
               }
             })
             .catch(() => enterGate("Server nicht erreichbar."));
+        } else {
+          setWizardStep(1);
         }
       })();
     </script>

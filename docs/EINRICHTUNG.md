@@ -52,7 +52,7 @@ Ohne Rückfragen (für IT-Skripte):
 1. Adresse aus der Erfolgsbox öffnen, typischerweise: `http://127.0.0.1:8080/`
 2. (Falls Port 8080 belegt war: oft `http://127.0.0.1:18080/`)
 
-Sie sehen die **Ops-Oberfläche** (Anmeldemaske).
+Sie sehen den **Einrichtungs-Assistenten** (fünf kurze Schritte).
 
 ---
 
@@ -60,7 +60,7 @@ Sie sehen die **Ops-Oberfläche** (Anmeldemaske).
 
 1. Öffnen Sie die Datei `.env` im Projektordner mit einem Texteditor.
 2. Kopieren Sie den langen Wert hinter `API_KEY=` (ohne Anführungszeichen, eine Zeile).
-3. In der Browser-Maske einfügen → **Console öffnen**.
+3. Im Assistenten einfügen → **Schlüssel prüfen** → Verbindungstest.
 
 Der Schlüssel bleibt nur in dieser Browser-Sitzung. Schließen Sie den Tab, müssen Sie ihn erneut einfügen. Geben Sie den Schlüssel nicht in Chat-Tools oder öffentliche Formulare.
 
@@ -68,7 +68,7 @@ Der Schlüssel bleibt nur in dieser Browser-Sitzung. Schließen Sie den Tab, mü
 
 ## Schritt 5 — Erste Firma anreichern
 
-1. Links auf **Anreicherung** (oder dem Assistenten folgen).
+1. Dem Assistenten folgen **oder** links auf **Anreichern**.
 2. Ausfüllen:
    - **Externe ID** — z. B. die Kundennummer aus Ihrem CRM (`42`)
    - **Firmenname**
