@@ -28,7 +28,7 @@ export const website = z
   .refine((v) => allowed(new URL(v)));
 export const company = z
   .object({
-    external_id: z.string().regex(/^[\w.-]{1,120}$/),
+    external_id: z.string().regex(/^[\w.:-]{1,120}$/),
     company_name: z.string().trim().min(2).max(200),
     website,
     country: z.literal("DE").default("DE"),

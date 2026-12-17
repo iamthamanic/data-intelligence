@@ -249,6 +249,22 @@ export async function build(read = readPage) {
       .type("text/html")
       .send(await readFile(new URL("admin.html", import.meta.url))),
   );
+  /** BU2 native mode — push LLM BYOK at runtime without container restart. */
+  app.put("/v1/internal/llm-config", async (req, reply) => {
+    const body = z
+      .object({
+        ai_url: z.string().url(),
+        ai_key: z.string().min(8),
+        ai_model: z.string().min(1).max(120),
+        ai_monthly_calls: z.coerce.number().int().nonnegative().max(500),
+      })
+      .parse(req.body);
+    process.env.AI_URL = body.ai_url;
+    process.env.AI_KEY = body.ai_key;
+    process.env.AI_MODEL = body.ai_model;
+    process.env.AI_MONTHLY_CALLS = String(body.ai_monthly_calls);
+    return reply.send({ ok: true, model: body.ai_model });
+  });
   app.addHook("onRequest", async (req, reply) => {
     if (
       req.url === "/" ||
