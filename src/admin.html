@@ -7,49 +7,51 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;650&family=Syne:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <style>
       /*
-        Data Intelligence Ops — Blanc Instrument
-        Cobalt on cool paper · Syne brand + IBM Plex.
-        Non-tech first: wizard → primary work → Erweitert.
+        Data Intelligence Ops — Kontor Signal
+        Graphite rail · teal instrument accent · Instrument Sans + JetBrains Mono.
+        Calm command desk for a single German operator.
       */
       :root {
-        --bg: #e6e9ef;
-        --bg-deep: #d8dde6;
-        --surface: #f4f5f8;
+        --bg: #e8ecf1;
+        --bg-deep: #dce2ea;
+        --surface: #f4f6f9;
         --surface-2: #ffffff;
-        --ink: #101218;
-        --muted: #5a6270;
-        --faint: #8b93a1;
-        --accent: #1a4fd6;
-        --accent-hover: #143db0;
-        --accent-soft: #e8eefc;
-        --accent-ink: #0d2f8a;
-        --warn: #b45309;
-        --warn-soft: #fff4e5;
-        --danger: #b91c1c;
-        --danger-soft: #fde8e8;
-        --ok: #0f766e;
-        --ok-soft: #e0f5f2;
-        --border: #c5cbd6;
-        --border-strong: #9aa3b2;
-        --rail: #0f1219;
-        --rail-ink: #e8ebf0;
-        --rail-muted: #9aa3b5;
-        --rail-line: rgba(255, 255, 255, 0.08);
-        --focus: #1a4fd6;
-        --radius: 6px;
-        --radius-sm: 3px;
-        --shadow: 0 1px 0 rgba(16, 18, 24, 0.04), 0 8px 24px rgba(16, 18, 24, 0.06);
-        --font: "IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-        --display: "Syne", "IBM Plex Sans", sans-serif;
-        --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
-        --nav-w: 15.5rem;
-        --ease: cubic-bezier(0.16, 1, 0.3, 1);
-        --dur: 180ms;
+        --ink: #0d1320;
+        --muted: #5a6478;
+        --faint: #8a93a6;
+        --accent: #0d7a6f;
+        --accent-hover: #0a635a;
+        --accent-soft: #e3f3f0;
+        --accent-ink: #08554d;
+        --warn: #9a5b00;
+        --warn-soft: #fff6e8;
+        --danger: #b42318;
+        --danger-soft: #fef3f2;
+        --ok: #0d7a6f;
+        --ok-soft: #e3f3f0;
+        --border: #cfd6e0;
+        --border-strong: #a7b1c2;
+        --rail: #0b0f16;
+        --rail-ink: #eef1f6;
+        --rail-muted: #8b95a8;
+        --rail-line: rgba(255, 255, 255, 0.07);
+        --rail-hover: rgba(255, 255, 255, 0.05);
+        --rail-active: rgba(13, 122, 111, 0.22);
+        --focus: #0d7a6f;
+        --radius: 10px;
+        --radius-sm: 6px;
+        --shadow: 0 1px 2px rgba(13, 19, 32, 0.04), 0 10px 28px rgba(13, 19, 32, 0.06);
+        --font: "Instrument Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+        --display: "Instrument Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+        --nav-w: 16rem;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --dur: 160ms;
       }
 
       *,
@@ -67,17 +69,11 @@
         min-height: 100%;
         font: 15px/1.5 var(--font);
         color: var(--ink);
-        background-color: var(--bg);
-        background-image:
-          linear-gradient(rgba(16, 18, 24, 0.035) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(16, 18, 24, 0.035) 1px, transparent 1px),
-          radial-gradient(ellipse 70% 45% at 100% -10%, #c9d6f5 0%, transparent 55%),
-          linear-gradient(165deg, var(--bg) 0%, var(--bg-deep) 100%);
-        background-size:
-          28px 28px,
-          28px 28px,
-          auto,
-          auto;
+        background:
+          radial-gradient(ellipse 55% 40% at 0% 0%, rgba(13, 122, 111, 0.07), transparent 55%),
+          radial-gradient(ellipse 50% 35% at 100% 0%, rgba(13, 19, 32, 0.05), transparent 50%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        letter-spacing: -0.01em;
       }
 
       :focus-visible {
@@ -103,10 +99,11 @@
 
       code {
         font-family: var(--mono);
-        font-size: 0.86em;
+        font-size: 0.84em;
         background: var(--accent-soft);
-        padding: 0.08em 0.28em;
-        border-radius: var(--radius-sm);
+        color: var(--accent-ink);
+        padding: 0.1em 0.32em;
+        border-radius: 4px;
       }
 
       .sr-only {
@@ -121,6 +118,10 @@
         border: 0;
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
       /* —— Auth / wizard gate —— */
       #gate {
         min-height: 100vh;
@@ -129,17 +130,12 @@
         padding: 1.5rem;
       }
 
-      /* Author display rules must not defeat the hidden attribute */
-      [hidden] {
-        display: none !important;
-      }
-
       .gate-card {
-        width: min(560px, 100%);
+        width: min(540px, 100%);
         background: var(--surface-2);
         border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 2rem 1.65rem 1.65rem;
+        border-radius: calc(var(--radius) + 2px);
+        padding: 2rem 1.75rem 1.75rem;
         box-shadow: var(--shadow);
         position: relative;
         overflow: hidden;
@@ -152,30 +148,32 @@
         left: 0;
         right: 0;
         height: 3px;
-        background: linear-gradient(90deg, var(--accent), #5b8cff);
+        background: linear-gradient(90deg, var(--accent), #3aa89c);
       }
 
-      .gate-card .eyebrow {
+      .gate-card .eyebrow,
+      .desk-hero .eyebrow,
+      .brand .eyebrow {
         font: 600 0.68rem/1 var(--mono);
-        letter-spacing: 0.16em;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
         color: var(--accent);
-        margin: 0 0 0.65rem;
+        margin: 0 0 0.55rem;
       }
 
       .gate-card h1 {
-        margin: 0 0 0.4rem;
+        margin: 0 0 0.45rem;
         font-family: var(--display);
-        font-size: clamp(1.75rem, 4vw, 2.05rem);
-        letter-spacing: -0.04em;
-        font-weight: 800;
-        line-height: 1.05;
+        font-size: clamp(1.7rem, 4vw, 2rem);
+        letter-spacing: -0.045em;
+        font-weight: 700;
+        line-height: 1.08;
       }
 
       .gate-card > .gate-intro {
-        margin: 0 0 1.15rem;
+        margin: 0 0 1.2rem;
         color: var(--muted);
-        font-size: 0.94rem;
+        font-size: 0.95rem;
       }
 
       .gate-meta {
@@ -236,7 +234,7 @@
         display: block;
         height: 100%;
         width: 20%;
-        background: linear-gradient(90deg, var(--accent), #5b8cff);
+        background: linear-gradient(90deg, var(--accent), #3aa89c);
         border-radius: 99px;
         transition: width 0.35s var(--ease);
       }
@@ -246,7 +244,7 @@
         font-family: var(--display);
         font-size: 1.2rem;
         letter-spacing: -0.03em;
-        font-weight: 800;
+        font-weight: 700;
       }
 
       .wizard-panel > p {
@@ -275,7 +273,7 @@
         border-radius: var(--radius);
         border: 1px solid #9ad4cc;
         background: var(--ok-soft);
-        animation: celebrate 0.5s var(--ease);
+        animation: celebrate 0.45s var(--ease);
       }
 
       .success-pulse .mark {
@@ -306,7 +304,7 @@
       @keyframes celebrate {
         from {
           opacity: 0;
-          transform: translateY(6px) scale(0.98);
+          transform: translateY(5px);
         }
         to {
           opacity: 1;
@@ -333,7 +331,7 @@
         margin: 0 0 1rem;
         padding: 0.75rem 0.85rem;
         border-radius: var(--radius-sm);
-        border: 1px solid #b8c8f0;
+        border: 1px solid #b5ddd6;
         background: var(--accent-soft);
         color: var(--accent-ink);
         font-size: 0.86rem;
@@ -353,7 +351,7 @@
         margin: 0;
         padding: 0.85rem 1rem;
         padding-right: 5.5rem;
-        background: #0f1219;
+        background: var(--rail);
         color: #e8ebf0;
         border-radius: var(--radius-sm);
         font: 0.78rem/1.45 var(--mono);
@@ -391,13 +389,13 @@
       .field select,
       .field textarea {
         width: 100%;
-        padding: 0.58rem 0.72rem;
+        padding: 0.62rem 0.78rem;
         border: 1px solid var(--border);
         border-radius: var(--radius-sm);
-        background: var(--surface);
+        background: var(--surface-2);
         transition:
           border-color var(--dur) var(--ease),
-          background var(--dur) var(--ease);
+          box-shadow var(--dur) var(--ease);
       }
 
       .field textarea {
@@ -418,7 +416,6 @@
       .field select:focus,
       .field textarea:focus {
         border-color: var(--accent);
-        background: var(--surface-2);
         outline: none;
         box-shadow: 0 0 0 3px var(--accent-soft);
       }
@@ -429,16 +426,17 @@
         justify-content: center;
         gap: 0.4rem;
         min-height: 2.55rem;
-        padding: 0.45rem 1.05rem;
+        padding: 0.45rem 1.1rem;
         border: 1px solid transparent;
         border-radius: var(--radius-sm);
         background: var(--accent);
         color: #fff;
         font-weight: 600;
+        letter-spacing: -0.015em;
         cursor: pointer;
         transition:
           background var(--dur) var(--ease),
-          transform 120ms var(--ease),
+          transform 110ms var(--ease),
           box-shadow var(--dur) var(--ease);
       }
 
@@ -454,6 +452,12 @@
         opacity: 0.5;
         cursor: not-allowed;
         transform: none;
+      }
+
+      .btn-sm {
+        min-height: 2.15rem;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.86rem;
       }
 
       .btn-ghost {
@@ -502,10 +506,10 @@
       .sidebar {
         background: var(--rail);
         color: var(--rail-ink);
-        padding: 1.15rem 0.8rem 1.35rem;
+        padding: 1.25rem 0.85rem 1.25rem;
         display: flex;
         flex-direction: column;
-        gap: 0.15rem;
+        gap: 0.1rem;
         position: sticky;
         top: 0;
         height: 100vh;
@@ -514,36 +518,45 @@
       }
 
       .brand {
-        padding: 0.25rem 0.55rem 1.15rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.2rem 0.45rem 1.35rem;
       }
 
-      .brand .eyebrow {
-        font: 600 0.62rem/1 var(--mono);
-        letter-spacing: 0.18em;
-        text-transform: uppercase;
-        color: #7ea0ff;
-        margin: 0 0 0.4rem;
+      .brand-mark {
+        flex: 0 0 auto;
+        width: 2.35rem;
+        height: 2.35rem;
+        border-radius: 8px;
+        background: linear-gradient(145deg, #154f48 0%, var(--accent) 100%);
+        color: #fff;
+        font: 700 0.82rem/1 var(--mono);
+        letter-spacing: 0.04em;
+        display: grid;
+        place-items: center;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       }
 
-      .brand strong {
+      .brand-text strong {
         display: block;
         font-family: var(--display);
-        font-size: 1.22rem;
-        letter-spacing: -0.035em;
-        font-weight: 800;
-        line-height: 1.1;
+        font-size: 1.05rem;
+        letter-spacing: -0.04em;
+        font-weight: 700;
+        line-height: 1.15;
       }
 
       .brand .tagline {
-        margin: 0.4rem 0 0;
-        font-size: 0.75rem;
+        margin: 0.28rem 0 0;
+        font-size: 0.74rem;
         color: var(--rail-muted);
         line-height: 1.35;
       }
 
       .nav-group {
-        margin: 0.35rem 0 0.15rem;
-        padding: 0.45rem 0.55rem 0.2rem;
+        margin: 0.2rem 0 0.2rem;
+        padding: 0.55rem 0.65rem 0.25rem;
         font: 600 0.62rem/1 var(--mono);
         letter-spacing: 0.14em;
         text-transform: uppercase;
@@ -551,35 +564,48 @@
       }
 
       .nav-btn {
+        position: relative;
         display: block;
         width: 100%;
         text-align: left;
-        padding: 0.52rem 0.65rem;
+        padding: 0.55rem 0.75rem 0.55rem 0.85rem;
         border: none;
         border-radius: var(--radius-sm);
         background: transparent;
-        color: #c5ccd8;
+        color: #b8c0ce;
         cursor: pointer;
         font-size: 0.9rem;
         font-weight: 500;
+        letter-spacing: -0.015em;
         transition:
           background var(--dur) var(--ease),
           color var(--dur) var(--ease);
       }
 
       .nav-btn:hover {
-        background: rgba(255, 255, 255, 0.06);
+        background: var(--rail-hover);
         color: #fff;
       }
 
       .nav-btn[aria-current="page"] {
-        background: var(--accent);
+        background: var(--rail-active);
         color: #fff;
         font-weight: 600;
       }
 
+      .nav-btn[aria-current="page"]::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 20%;
+        bottom: 20%;
+        width: 3px;
+        border-radius: 0 2px 2px 0;
+        background: #3aa89c;
+      }
+
       .nav-adv {
-        margin-top: 0.35rem;
+        margin-top: 0.45rem;
         border-top: 1px solid var(--rail-line);
         padding-top: 0.35rem;
       }
@@ -587,7 +613,7 @@
       .nav-adv > summary {
         list-style: none;
         cursor: pointer;
-        padding: 0.5rem 0.55rem;
+        padding: 0.55rem 0.65rem;
         font: 600 0.62rem/1 var(--mono);
         letter-spacing: 0.14em;
         text-transform: uppercase;
@@ -610,23 +636,24 @@
 
       .nav-adv .nav-btn {
         font-size: 0.84rem;
-        padding: 0.42rem 0.65rem;
-        color: #a8b0bf;
+        padding: 0.42rem 0.75rem 0.42rem 0.85rem;
+        color: #9aa3b4;
       }
 
       .sidebar-foot {
         margin-top: auto;
-        padding: 1rem 0.55rem 0;
+        padding: 1.1rem 0.45rem 0;
         border-top: 1px solid var(--rail-line);
         display: flex;
         flex-direction: column;
-        gap: 0.45rem;
+        gap: 0.55rem;
       }
 
       .sidebar-foot a {
         color: var(--rail-muted);
-        font-size: 0.84rem;
+        font-size: 0.82rem;
         text-decoration: none;
+        padding: 0 0.35rem;
       }
 
       .sidebar-foot a:hover {
@@ -635,23 +662,25 @@
 
       .sidebar-foot .btn-ghost {
         color: var(--rail-ink);
-        border-color: rgba(255, 255, 255, 0.18);
-        font-size: 0.85rem;
+        border-color: rgba(255, 255, 255, 0.14);
+        font-size: 0.84rem;
+        background: transparent;
       }
 
       .sidebar-foot .btn-ghost:hover {
-        background: rgba(255, 255, 255, 0.06);
+        background: var(--rail-hover);
+        border-color: rgba(255, 255, 255, 0.28);
       }
 
       .main {
-        padding: 1.35rem 1.65rem 2.75rem;
+        padding: 1.6rem 1.85rem 3rem;
         min-width: 0;
-        max-width: 1100px;
+        max-width: 1080px;
       }
 
       .panel {
         display: none;
-        animation: panel-in 0.26s var(--ease);
+        animation: panel-in 0.24s var(--ease);
       }
 
       .panel.active {
@@ -661,7 +690,7 @@
       @keyframes panel-in {
         from {
           opacity: 0;
-          transform: translateY(8px);
+          transform: translateY(6px);
         }
         to {
           opacity: 1;
@@ -675,39 +704,237 @@
         .nav-btn,
         .chip,
         .toast,
-        .success-pulse {
+        .success-pulse,
+        .command-strip,
+        .desk-block {
           animation: none !important;
           transition: none !important;
         }
       }
 
       .panel-head {
-        margin-bottom: 1.15rem;
+        margin-bottom: 1.25rem;
         padding-bottom: 1rem;
         border-bottom: 1px solid var(--border);
       }
 
-      .panel h2 {
+      .panel h2,
+      .desk-hero h2 {
         margin: 0 0 0.35rem;
         font-family: var(--display);
-        font-size: clamp(1.45rem, 2.5vw, 1.75rem);
-        letter-spacing: -0.035em;
-        font-weight: 800;
-        line-height: 1.1;
+        font-size: clamp(1.45rem, 2.4vw, 1.7rem);
+        letter-spacing: -0.04em;
+        font-weight: 700;
+        line-height: 1.12;
       }
 
-      .panel .lede {
+      .panel .lede,
+      .desk-hero .lede {
         margin: 0;
         color: var(--muted);
-        max-width: 46rem;
+        max-width: 40rem;
         font-size: 0.95rem;
+      }
+
+      /* —— Start: command desk —— */
+      .desk-hero {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.35rem;
+      }
+
+      .desk-hero .eyebrow {
+        margin-bottom: 0.4rem;
+      }
+
+      .command-strip {
+        display: grid;
+        grid-template-columns: 1.55fr 1fr;
+        gap: 0.85rem;
+        margin-bottom: 1.35rem;
+        animation: panel-in 0.3s var(--ease);
+      }
+
+      .command-primary {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.25rem 1.35rem 1.3rem;
+        box-shadow: var(--shadow);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .command-primary::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: var(--accent);
+      }
+
+      .command-label {
+        margin: 0 0 0.45rem;
+        font: 600 0.66rem/1 var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .command-primary h3 {
+        margin: 0 0 0.4rem;
+        font-size: 1.28rem;
+        letter-spacing: -0.035em;
+        font-weight: 700;
+      }
+
+      .command-primary > p {
+        margin: 0 0 1.05rem;
+        color: var(--muted);
+        font-size: 0.9rem;
+        max-width: 28rem;
+      }
+
+      .command-side {
+        display: grid;
+        gap: 0.85rem;
+      }
+
+      .cmd-link {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3rem;
+        width: 100%;
+        text-align: left;
+        padding: 1rem 1.1rem;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface-2);
+        cursor: pointer;
+        font: inherit;
+        color: inherit;
+        transition:
+          border-color var(--dur) var(--ease),
+          background var(--dur) var(--ease);
+      }
+
+      .cmd-link:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .cmd-link .path-kicker {
+        font: 600 0.64rem/1 var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--faint);
+      }
+
+      .cmd-link strong {
+        font-size: 0.98rem;
+        letter-spacing: -0.025em;
+        font-weight: 600;
+      }
+
+      .cmd-link p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--muted);
+        line-height: 1.4;
+      }
+
+      .desk-grid {
+        display: grid;
+        grid-template-columns: 1.35fr 1fr;
+        gap: 0.85rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .desk-block {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1rem 1.1rem 1.15rem;
+      }
+
+      .desk-block-wide {
+        margin-bottom: 0;
+      }
+
+      .desk-block-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.85rem;
+      }
+
+      .desk-block h3 {
+        margin: 0 0 0.85rem;
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--faint);
+        font-family: var(--mono);
+      }
+
+      .desk-block-head h3 {
+        margin: 0;
+      }
+
+      .hint-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      .hint-list li {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.65rem;
+        align-items: start;
+        padding: 0;
+        font-size: 0.86rem;
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .hint-list .dot {
+        width: 0.55rem;
+        height: 0.55rem;
+        margin-top: 0.4rem;
+        border-radius: 50%;
+        background: var(--accent);
+      }
+
+      .hint-list .dot.warn {
+        background: var(--warn);
+      }
+
+      .hint-list .dot.danger {
+        background: var(--danger);
+      }
+
+      .hint-list strong {
+        display: block;
+        color: var(--ink);
+        font-size: 0.84rem;
+        margin-bottom: 0.12rem;
       }
 
       .callout {
         display: grid;
         gap: 0.35rem;
         margin: 0 0 1rem;
-        padding: 0.75rem 0.9rem;
+        padding: 0.8rem 0.95rem;
         border-radius: var(--radius);
         border: 1px solid var(--border);
         background: var(--surface-2);
@@ -717,7 +944,7 @@
 
       .callout strong {
         font: 600 0.68rem/1 var(--mono);
-        letter-spacing: 0.12em;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
         color: var(--accent-ink);
       }
@@ -763,19 +990,25 @@
 
       .grid-cards {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-        gap: 0.65rem;
-        margin-bottom: 1.25rem;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 0.55rem;
+        margin: 0;
       }
 
       .stat-card,
       .integ-card,
       .box,
       .path-card {
-        background: var(--surface-2);
+        background: var(--surface);
         border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 0.8rem 0.85rem;
+      }
+
+      .box {
+        background: var(--surface-2);
         border-radius: var(--radius);
-        padding: 0.95rem 1.05rem;
+        padding: 1.15rem 1.2rem 1.25rem;
         box-shadow: var(--shadow);
       }
 
@@ -788,14 +1021,12 @@
         width: 100%;
         font: inherit;
         color: inherit;
-        transition:
-          border-color var(--dur) var(--ease),
-          transform 120ms var(--ease);
+        background: var(--surface-2);
+        transition: border-color var(--dur) var(--ease);
       }
 
       .path-card:hover {
         border-color: var(--accent);
-        transform: translateY(-1px);
       }
 
       .path-card .path-kicker {
@@ -806,8 +1037,7 @@
       }
 
       .path-card strong {
-        font-family: var(--display);
-        font-size: 1.1rem;
+        font-size: 1.05rem;
         letter-spacing: -0.03em;
       }
 
@@ -824,25 +1054,29 @@
         margin-bottom: 1.25rem;
       }
 
+      .stat-card {
+        background: var(--surface);
+      }
+
       .stat-card .label {
-        font: 600 0.66rem/1 var(--mono);
-        letter-spacing: 0.1em;
+        font: 600 0.62rem/1 var(--mono);
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--faint);
       }
 
       .stat-card .value {
-        margin-top: 0.4rem;
+        margin-top: 0.45rem;
         font-family: var(--display);
-        font-size: 1.4rem;
+        font-size: 1.25rem;
         font-weight: 700;
-        letter-spacing: -0.03em;
+        letter-spacing: -0.035em;
         font-variant-numeric: tabular-nums;
       }
 
       .stat-card .sub {
-        margin-top: 0.25rem;
-        font-size: 0.74rem;
+        margin-top: 0.2rem;
+        font-size: 0.72rem;
         color: var(--muted);
       }
 
@@ -856,23 +1090,24 @@
 
       .integ-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-        gap: 0.55rem;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 0.5rem;
       }
 
       .integ-card {
         display: flex;
         flex-direction: column;
         gap: 0.35rem;
+        background: var(--surface);
       }
 
       .integ-card .name {
-        font-weight: 650;
-        font-size: 0.95rem;
+        font-weight: 600;
+        font-size: 0.92rem;
       }
 
       .integ-card .host {
-        font: 0.76rem/1.35 var(--mono);
+        font: 0.74rem/1.35 var(--mono);
         color: var(--muted);
         word-break: break-all;
       }
@@ -882,8 +1117,8 @@
         align-items: center;
         width: fit-content;
         padding: 0.18rem 0.48rem;
-        border-radius: var(--radius-sm);
-        font: 600 0.7rem/1.2 var(--mono);
+        border-radius: 999px;
+        font: 600 0.68rem/1.2 var(--mono);
         letter-spacing: 0.04em;
         text-transform: uppercase;
       }
@@ -899,7 +1134,7 @@
       }
 
       .chip-off {
-        background: #eceef2;
+        background: #e8ebf0;
         color: var(--muted);
       }
 
@@ -939,14 +1174,14 @@
       .box > h3,
       .box > .box-title {
         margin: 0 0 0.35rem;
-        font-size: 1rem;
-        font-weight: 650;
-        letter-spacing: -0.02em;
+        font-size: 1.05rem;
+        font-weight: 600;
+        letter-spacing: -0.025em;
       }
 
       .box > .box-lede {
-        margin: 0 0 0.85rem;
-        font-size: 0.84rem;
+        margin: 0 0 0.95rem;
+        font-size: 0.86rem;
         color: var(--muted);
       }
 
@@ -970,23 +1205,23 @@
 
       .result-sections {
         display: grid;
-        gap: 0.75rem;
+        gap: 0.65rem;
         margin-top: 1rem;
       }
 
       .result-sections details {
         background: var(--surface-2);
         border: 1px solid var(--border);
-        border-radius: var(--radius);
+        border-radius: var(--radius-sm);
         padding: 0.55rem 0.9rem;
       }
 
       .result-sections summary {
         cursor: pointer;
-        font-weight: 650;
+        font-weight: 600;
         padding: 0.25rem 0;
         font-family: var(--mono);
-        font-size: 0.86rem;
+        font-size: 0.84rem;
       }
 
       .result-sections pre {
@@ -1011,7 +1246,7 @@
 
       .empty-teach {
         margin-top: 1rem;
-        padding: 1.1rem 1.15rem;
+        padding: 1.25rem 1.2rem;
         border: 1px dashed var(--border-strong);
         border-radius: var(--radius);
         background: var(--surface);
@@ -1020,6 +1255,7 @@
       .empty-teach h3 {
         margin: 0 0 0.35rem;
         font-size: 0.95rem;
+        letter-spacing: -0.02em;
       }
 
       .empty-teach p {
@@ -1053,6 +1289,13 @@
         gap: 0.85rem;
       }
 
+      @media (max-width: 920px) {
+        .command-strip,
+        .desk-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
       @media (max-width: 820px) {
         #app {
           grid-template-columns: 1fr;
@@ -1067,13 +1310,13 @@
           flex-direction: row;
           flex-wrap: wrap;
           align-items: center;
-          padding: 0.7rem 0.8rem;
+          padding: 0.75rem 0.85rem;
           gap: 0.3rem;
         }
 
         .brand {
           flex: 1 1 100%;
-          padding: 0.1rem 0.35rem 0.55rem;
+          padding: 0.1rem 0.2rem 0.55rem;
         }
 
         .brand .tagline {
@@ -1098,7 +1341,11 @@
           width: auto;
           flex: 0 0 auto;
           font-size: 0.82rem;
-          padding: 0.45rem 0.55rem;
+          padding: 0.45rem 0.6rem;
+        }
+
+        .nav-btn[aria-current="page"]::before {
+          display: none;
         }
 
         .sidebar-foot {
@@ -1111,7 +1358,11 @@
         }
 
         .main {
-          padding: 1rem 0.9rem 2.25rem;
+          padding: 1.1rem 0.95rem 2.25rem;
+        }
+
+        .desk-hero {
+          flex-direction: column;
         }
 
         .wiz-track {
@@ -1124,11 +1375,12 @@
         }
       }
     </style>
+
   </head>
   <body>
     <div id="gate">
       <div class="gate-card">
-        <p class="eyebrow">Einrichtung · ohne Code</p>
+        <p class="eyebrow">Einrichtung</p>
         <h1>Data Intelligence</h1>
         <p class="gate-intro">
           Firmenwebsites anreichern und Vorschläge an Ihr CRM geben — lokal mit Docker,
@@ -1346,9 +1598,11 @@
     <div id="app" hidden>
       <nav class="sidebar" aria-label="Hauptnavigation">
         <div class="brand">
-          <p class="eyebrow">Ops · Appliance</p>
-          <strong>Data Intelligence</strong>
-          <p class="tagline">Anreichern · prüfen · an CRM geben.</p>
+          <div class="brand-mark" aria-hidden="true">DI</div>
+          <div class="brand-text">
+            <strong>Data Intelligence</strong>
+            <p class="tagline">Anreichern · prüfen · weitergeben</p>
+          </div>
         </div>
 
         <p class="nav-group">Haupt</p>
@@ -1380,58 +1634,79 @@
       <main class="main">
         <!-- Start -->
         <section class="panel active" id="panel-start" aria-labelledby="h-start">
-          <header class="panel-head">
-            <h2 id="h-start">Start</h2>
-            <p class="lede">
-              Kurzcheck und nächste Schritte — für den Alltag ohne Technik-Jargon.
-            </p>
+          <header class="desk-hero">
+            <div>
+              <p class="eyebrow">Befehlzentrale</p>
+              <h2 id="h-start">Start</h2>
+              <p class="lede">
+                Eine klare nächste Aktion — Status und Hinweise ruhig darunter.
+              </p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="dash-refresh">
+              Status aktualisieren
+            </button>
           </header>
-          <div class="path-grid">
-            <button type="button" class="path-card" data-go="enrich">
-              <span class="path-kicker">Start</span>
-              <strong>Firma anreichern</strong>
-              <p>Website + CRM-ID eingeben, Job starten, Vorschläge prüfen.</p>
-            </button>
-            <button type="button" class="path-card" data-go="jobs">
-              <span class="path-kicker">Nachsehen</span>
-              <strong>Ergebnisse / Jobs</strong>
-              <p>Job-ID oder Firmen-ID nachschlagen, Listen blättern.</p>
-            </button>
-            <button type="button" class="path-card" data-go="crm">
-              <span class="path-kicker">Automatisieren</span>
-              <strong>CRM anbinden</strong>
-              <p>Base URL, Bearer und Enrich→Poll für Make / Zapier / n8n.</p>
-            </button>
+
+          <div class="command-strip">
+            <div class="command-primary">
+              <p class="command-label">Nächster Schritt</p>
+              <h3>Firma anreichern</h3>
+              <p>Website und CRM-ID eingeben, Job starten, Vorschläge prüfen.</p>
+              <button type="button" class="btn" data-go="enrich">Zur Anreicherung</button>
+            </div>
+            <div class="command-side">
+              <button type="button" class="cmd-link" data-go="jobs">
+                <span class="path-kicker">Nachsehen</span>
+                <strong>Ergebnisse / Jobs</strong>
+                <p>Job-ID oder Firmen-ID nachschlagen.</p>
+              </button>
+              <button type="button" class="cmd-link" data-go="crm">
+                <span class="path-kicker">Automatisieren</span>
+                <strong>CRM anbinden</strong>
+                <p>Make, Zapier oder n8n mit Bearer verbinden.</p>
+              </button>
+            </div>
           </div>
-          <div class="callout-row">
-            <aside class="callout ok">
-              <strong>Merksatz</strong>
-              <p>
-                Ergebnisse sind Vorschläge mit Quellen — niemals ungeprüft in Stammdaten
-                übernehmen.
-              </p>
-            </aside>
-            <aside class="callout warn">
-              <strong>KI-Kosten</strong>
-              <p>
-                „KI aktiv“ und Profil <code>deep</code> erhöhen Verbrauch. Dashboard-Kennzahlen
-                unten beobachten.
-              </p>
-            </aside>
-            <aside class="callout danger">
-              <strong>API-Key</strong>
-              <p>
-                Nur in dieser Browser-Sitzung. Nicht teilen. Quelle bleibt Server-<code>.env</code>.
-              </p>
-            </aside>
+
+          <div class="desk-grid">
+            <section class="desk-block" aria-labelledby="h-desk-status">
+              <div class="desk-block-head">
+                <h3 id="h-desk-status">Systemstatus</h3>
+              </div>
+              <div class="grid-cards" id="dash-stats"></div>
+            </section>
+            <section class="desk-block" aria-labelledby="h-desk-hints">
+              <h3 id="h-desk-hints">Hinweise</h3>
+              <ul class="hint-list">
+                <li>
+                  <span class="dot" aria-hidden="true"></span>
+                  <div>
+                    <strong>Vorschläge ≠ Stammdaten</strong>
+                    Ergebnisse mit Quellen prüfen — nie ungeprüft übernehmen.
+                  </div>
+                </li>
+                <li>
+                  <span class="dot warn" aria-hidden="true"></span>
+                  <div>
+                    <strong>KI-Kosten</strong>
+                    „KI aktiv“ und Profil <code>deep</code> erhöhen Verbrauch.
+                  </div>
+                </li>
+                <li>
+                  <span class="dot danger" aria-hidden="true"></span>
+                  <div>
+                    <strong>API-Key</strong>
+                    Nur in dieser Browser-Sitzung. Quelle bleibt Server-<code>.env</code>.
+                  </div>
+                </li>
+              </ul>
+            </section>
           </div>
-          <div class="btn-row" style="margin-top: 0; margin-bottom: 1rem">
-            <button type="button" class="btn" id="dash-refresh">Status aktualisieren</button>
-          </div>
-          <p class="section-label">Kennzahlen</p>
-          <div class="grid-cards" id="dash-stats"></div>
-          <p class="section-label">Integrationen (nur Flags)</p>
-          <div class="integ-grid" id="dash-integs"></div>
+
+          <section class="desk-block desk-block-wide" aria-labelledby="h-desk-integ">
+            <h3 id="h-desk-integ">Integrationen</h3>
+            <div class="integ-grid" id="dash-integs"></div>
+          </section>
         </section>
 
         <!-- Enrichment -->
@@ -1439,26 +1714,17 @@
           <header class="panel-head">
             <h2 id="h-enrich">Anreichern</h2>
             <p class="lede">
-              Eine Firma anstoßen: Crawl/Research läuft als Job. Danach Fakten, Segmente und
-              Signale — getrennt von Ihrer Stammdaten-Wahrheit.
+              Eine Firma anstoßen. Crawl und Research laufen als Job — Fakten, Segmente und
+              Signale bleiben Vorschläge, getrennt von Ihrer Stammdaten-Wahrheit.
             </p>
           </header>
-          <div class="callout-row">
-            <aside class="callout">
-              <strong>Ablauf</strong>
-              <p>
-                Start → Status pollt automatisch → Ergebnis strukturiert + Roh-JSON. Job-ID
-                unter „Ergebnisse“ nachschlagen.
-              </p>
-            </aside>
-            <aside class="callout warn">
-              <strong>Kosten & Limits</strong>
-              <p>
-                Profil <code>deep</code> und „KI aktiv“ erhöhen Last. Vorschläge sind
-                Hypothesen, keine Stammdaten-Überschreibung.
-              </p>
-            </aside>
-          </div>
+          <aside class="callout warn" style="margin-bottom: 1.15rem">
+            <strong>Kosten & Prüfung</strong>
+            <p>
+              Profil <code>deep</code> und „KI aktiv“ erhöhen Last. Status pollt automatisch;
+              Job-ID finden Sie unter Ergebnisse. Vorschläge sind Hypothesen.
+            </p>
+          </aside>
           <form id="enrich-form" class="box">
             <h3 class="box-title">Firma anreichern</h3>
             <p class="box-lede">
@@ -2339,11 +2605,11 @@ curl -sS "$BASE/v1/enrichments" \
             const status = await api("status");
             const u = usage.data || {};
             stats.innerHTML = `
-              <div class="stat-card"><div class="label">Health</div><div class="value">${health.ok ? "OK" : "FAIL"}</div><div class="sub">GET /health</div></div>
-              <div class="stat-card"><div class="label">KI-Limit / Monat</div><div class="value">${escapeHtml(String(u.limit ?? "-"))}</div><div class="sub">Soft-Cap Calls</div></div>
-              <div class="stat-card"><div class="label">Reserviert</div><div class="value">${escapeHtml(String(u.reserved_calls ?? "-"))}</div><div class="sub">Laufende Jobs</div></div>
-              <div class="stat-card"><div class="label">Tokens</div><div class="value">${escapeHtml(String(u.reported_tokens ?? "-"))}</div><div class="sub">Gemeldet</div></div>
-              <div class="stat-card"><div class="label">API-Version</div><div class="value" style="font-size:1.05rem">${escapeHtml(String(status.data?.version || "-"))}</div><div class="sub">Build</div></div>
+              <div class="stat-card"><div class="label">Health</div><div class="value">${health.ok ? "OK" : "FAIL"}</div><div class="sub">Dienst</div></div>
+              <div class="stat-card"><div class="label">KI-Limit</div><div class="value">${escapeHtml(String(u.limit ?? "-"))}</div><div class="sub">pro Monat</div></div>
+              <div class="stat-card"><div class="label">Reserviert</div><div class="value">${escapeHtml(String(u.reserved_calls ?? "-"))}</div><div class="sub">Jobs</div></div>
+              <div class="stat-card"><div class="label">Tokens</div><div class="value">${escapeHtml(String(u.reported_tokens ?? "-"))}</div><div class="sub">gemeldet</div></div>
+              <div class="stat-card"><div class="label">Version</div><div class="value" style="font-size:1.05rem">${escapeHtml(String(status.data?.version || "-"))}</div><div class="sub">API</div></div>
             `;
             renderIntegs(integs, status.data?.integrations);
           } catch (e) {
